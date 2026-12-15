@@ -1,0 +1,69 @@
+package io.github.hcuadrado428.dopplegangling;
+
+import io.github.hcuadrado428.dopplegangling.compat.Compat;
+import io.github.hcuadrado428.dopplegangling.core.Rules;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/** Cortar el pelo: agachado, con tijeras y por la espalda. */
+public final class Shearing {
+    /** Tick del servidor en el que se cortó el pelo por última vez a cada jugador. */
+    private static final Map<UUID, Integer> LAST_CUT = new HashMap<>();
+
+    private Shearing() {
+    }
+
+    static void init() {
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST_CUT.clear());
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
+                entity instanceof Player victim ? tryCut(player, victim, hand) : InteractionResult.PASS);
+    }
+
+    public static InteractionResult tryCut(Player player, Player victim, InteractionHand hand) {
+        ItemStack shears = player.getItemInHand(hand);
+        if (!player.isShiftKeyDown() || player.isSpectator() || !shears.is(Items.SHEARS)) {
+            return InteractionResult.PASS;
+        }
+        // El cliente solo mueve el brazo: las reglas las decide el servidor.
+        if (!(player instanceof ServerPlayer cutter) || !(victim instanceof ServerPlayer target)) {
+            return InteractionResult.SUCCESS;
+        }
+        Config config = Config.get();
+        if (!config.hairCutting || !target.isAlive() || target.isSpectator()) {
+            return InteractionResult.PASS;
+        }
+        if (!Rules.isBehind(target.getYRot(), cutter.getX() - target.getX(), cutter.getZ() - target.getZ(), config.backAngleDegrees)) {
+            cutter.displayClientMessage(Component.translatable("message.dopplegangling.not_behind"), true);
+            return InteractionResult.PASS;
+        }
+        int now = cutter.server.getTickCount();
+        Integer last = LAST_CUT.get(target.getUUID());
+        if (last != null && now - last < config.hairCooldownSeconds * 20) {
+            if (now - last > 5) {
+                cutter.displayClientMessage(Component.translatable("message.dopplegangling.cooldown"), true);
+            }
+            return InteractionResult.PASS;
+        }
+        LAST_CUT.put(target.getUUID(), now);
+        // Siempre el pelo real: cortárselo a un impostor lo desenmascara.
+        target.spawnAtLocation(HairItem.of(Compat.ownerOf(target.getGameProfile())), 1.4f);
+        target.level().playSound(null, target.getX(), target.getY() + 1.5, target.getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1, 1.2f);
+        if (!cutter.getAbilities().instabuild) {
+            Compat.damage(shears, cutter, hand);
+        }
+        return InteractionResult.SUCCESS;
+    }
+}

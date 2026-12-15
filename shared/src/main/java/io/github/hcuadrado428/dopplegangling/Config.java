@@ -1,0 +1,57 @@
+package io.github.hcuadrado428.dopplegangling;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** Ajustes del servidor, en config/dopplegangling.json. */
+public final class Config {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static Config instance = new Config();
+
+    public boolean hairCutting = true;
+    public int hairCooldownSeconds = 300;
+    public double backAngleDegrees = 120;
+    public int potionSeconds = 180;
+    public int longPotionSeconds = 480;
+    public double flickerDistance = 16;
+    public double warpDistance = 8;
+    public double monsterDistance = 4;
+    public boolean changeChatName = true;
+    public boolean changeTabList = true;
+
+    public static Config get() {
+        return instance;
+    }
+
+    static void load() {
+        Path file = FabricLoader.getInstance().getConfigDir().resolve(Dopplegangling.ID + ".json");
+        try {
+            if (Files.exists(file)) {
+                Config read = GSON.fromJson(Files.readString(file), Config.class);
+                instance = read == null ? new Config() : read;
+            }
+            instance.fix();
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, GSON.toJson(instance));
+        } catch (IOException | RuntimeException e) {
+            // Un archivo mal escrito no debe impedir que arranque el servidor, ni perderse.
+            instance = new Config();
+            Dopplegangling.LOG.error("No se pudo leer {}. Se usan los valores por defecto.", file, e);
+        }
+    }
+
+    private void fix() {
+        hairCooldownSeconds = Math.max(0, hairCooldownSeconds);
+        backAngleDegrees = Math.min(360, Math.max(1, backAngleDegrees));
+        potionSeconds = Math.max(1, potionSeconds);
+        longPotionSeconds = Math.max(1, longPotionSeconds);
+        monsterDistance = Math.max(0, monsterDistance);
+        warpDistance = Math.max(monsterDistance + 0.1, warpDistance);
+        flickerDistance = Math.max(warpDistance + 0.1, flickerDistance);
+    }
+}

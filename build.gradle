@@ -1,0 +1,41 @@
+plugins {
+    id 'fabric-loom' version '1.11.8' apply false
+}
+
+// Cada versión de Minecraft es un subproyecto: añade su carpeta al código común de shared/.
+subprojects {
+    apply plugin: 'fabric-loom'
+
+    version = "${rootProject.mod_version}+${project.minecraft_version}"
+    group = 'io.github.hcuadrado428'
+    base.archivesName = 'dopplegangling'
+
+    sourceSets.main {
+        java.srcDir rootProject.file('shared/src/main/java')
+        resources.srcDir rootProject.file('shared/src/main/resources')
+    }
+
+    loom {
+        mixin.useLegacyMixinAp = false
+    }
+
+    dependencies {
+        minecraft "com.mojang:minecraft:${project.minecraft_version}"
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    }
+
+    processResources {
+        def values = [version: project.version, minecraft: project.minecraft_version, java: project.java_version]
+        inputs.properties values
+        filesMatching('fabric.mod.json') {
+            expand values
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = project.java_version as int
+    }
+}

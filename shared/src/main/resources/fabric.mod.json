@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "dopplegangling",
+  "version": "${version}",
+  "name": "Dopplegangling",
+  "description": "Róbale el pelo a otro jugador, prepara una poción y conviértete en él. Pero no dejes que se te acerque.",
+  "authors": [
+    "HCuadrado428"
+  ],
+  "contact": {
+    "sources": "https://github.com/HCuadrado428/Dopplegangling"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/dopplegangling/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.hcuadrado428.dopplegangling.Dopplegangling"
+    ],
+    "client": [
+      "io.github.hcuadrado428.dopplegangling.client.DoppleganglingClient"
+    ]
+  },
+  "mixins": [
+    "dopplegangling.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}",
+    "fabric-api": "*"
+  }
+}

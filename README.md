@@ -1,0 +1,49 @@
+# Dopplegangling
+
+Mod de Fabric para Minecraft **1.20.1** y **1.21.1**. Róbale el pelo a otro jugador, prepara una poción y conviértete en él. Pero no dejes que se te acerque.
+
+Hay que instalarlo en el servidor y en todos los clientes, junto con [Fabric API](https://modrinth.com/mod/fabric-api).
+
+## Cómo se juega
+
+1. **Corta el pelo.** Ponte detrás de un jugador y haz shift + clic derecho con unas tijeras. La víctima oye el corte, pero no sabe quién ha sido.
+2. **Prepara la poción.** En un soporte para pociones, añade el pelo a una poción rara. Con redstone pasa de 3 a 8 minutos.
+3. **Bébetela.** Copias la skin, el nombre sobre la cabeza, la lista de jugadores, el chat y los mensajes de muerte.
+4. **Huye del original.** Si se acerca, el disfraz se distorsiona:
+
+| Distancia | Qué pasa |
+|---|---|
+| Más de 16 bloques | Disfraz perfecto |
+| 16 a 8 | La skin parpadea |
+| 8 a 4 | Venas de sculk y brazos estirados |
+| 4 o menos | Monstruo completo |
+
+El disfraz termina con la leche, la muerte o el tiempo. Si le cortas el pelo a un impostor, suelta su pelo **real**.
+
+## Configuración
+
+`config/dopplegangling.json`, en el servidor. Se aplica al reiniciar.
+
+| Opción | Por defecto | |
+|---|---|---|
+| `hairCutting` | `true` | Permite cortar el pelo |
+| `hairCooldownSeconds` | `300` | Espera entre cortes a la misma víctima |
+| `backAngleDegrees` | `120` | Ancho del cono trasero en el que se puede cortar |
+| `potionSeconds` / `longPotionSeconds` | `180` / `480` | Duración de las pociones |
+| `flickerDistance` / `warpDistance` / `monsterDistance` | `16` / `8` / `4` | Distancias de cada fase |
+| `changeChatName` | `true` | El chat muestra el nombre falso |
+| `changeTabList` | `true` | La lista de jugadores muestra el nombre y la cara falsos |
+
+La consola del servidor registra siempre quién va disfrazado de quién y quién escribe cada mensaje.
+
+## Compilar
+
+Con Java 21:
+
+```
+./gradlew build
+```
+
+Los .jar quedan en `versions/1.20.1/build/libs` y `versions/1.21.1/build/libs`.
+
+El código común está en `shared/`. Lo que cambia entre versiones de Minecraft está en `versions/`.

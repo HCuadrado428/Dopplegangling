@@ -1,0 +1,10 @@
+{
+  "item.dopplegangling.player_hair": "Pelo de jugador",
+  "item.dopplegangling.player_hair.of": "Pelo de %s",
+  "item.dopplegangling.doppel_potion": "Poción de doppelgänger",
+  "item.dopplegangling.doppel_potion.of": "Poción de %s",
+  "item.dopplegangling.doppel_potion.duration": "Disfraz (%s)",
+  "effect.dopplegangling.disguise": "Doppelgänger",
+  "message.dopplegangling.not_behind": "Tienes que estar detrás para cortarle el pelo",
+  "message.dopplegangling.cooldown": "Todavía no le ha vuelto a crecer el pelo"
+}

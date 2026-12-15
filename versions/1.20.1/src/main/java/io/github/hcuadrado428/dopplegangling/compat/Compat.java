@@ -1,0 +1,102 @@
+package io.github.hcuadrado428.dopplegangling.compat;
+
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
+import io.github.hcuadrado428.dopplegangling.Dopplegangling;
+import io.github.hcuadrado428.dopplegangling.Owner;
+import io.github.hcuadrado428.dopplegangling.SyncMessage;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
+
+/** Todo lo que cambia entre versiones de Minecraft, en su forma de la 1.20.1. */
+public final class Compat {
+    public static final ResourceLocation CHANNEL = id("sync");
+    private static final MobEffect EFFECT = new MobEffect(MobEffectCategory.NEUTRAL, 0x2D1F45) {
+    };
+
+    private Compat() {
+    }
+
+    public static ResourceLocation id(String path) {
+        return new ResourceLocation(Dopplegangling.ID, path);
+    }
+
+    public static void init() {
+        Registry.register(BuiltInRegistries.MOB_EFFECT, id("disguise"), EFFECT);
+    }
+
+    public static void send(ServerPlayer player, SyncMessage message) {
+        if (ServerPlayNetworking.canSend(player, CHANNEL)) {
+            FriendlyByteBuf buf = PacketByteBufs.create();
+            message.write(buf);
+            ServerPlayNetworking.send(player, CHANNEL, buf);
+        }
+    }
+
+    public static void setEffect(ServerPlayer player, int ticks) {
+        player.removeEffect(EFFECT);
+        player.addEffect(new MobEffectInstance(EFFECT, ticks, 0, false, false, true));
+    }
+
+    public static boolean hasEffect(ServerPlayer player) {
+        return player.hasEffect(EFFECT);
+    }
+
+    public static void removeEffect(ServerPlayer player) {
+        player.removeEffect(EFFECT);
+    }
+
+    public static void setOwner(ItemStack stack, Owner owner, boolean extended) {
+        CompoundTag tag = stack.getOrCreateTag();
+        tag.put("Owner", owner.save());
+        tag.putBoolean("Extended", extended);
+    }
+
+    public static Owner getOwner(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag == null || !tag.contains("Owner") ? null : Owner.load(tag.getCompound("Owner"));
+    }
+
+    public static boolean isExtended(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag != null && tag.getBoolean("Extended");
+    }
+
+    public static boolean isAwkwardPotion(ItemStack stack) {
+        return stack.is(Items.POTION) && PotionUtils.getPotion(stack) == Potions.AWKWARD;
+    }
+
+    public static void damage(ItemStack stack, ServerPlayer player, InteractionHand hand) {
+        stack.hurtAndBreak(1, player, broken -> broken.broadcastBreakEvent(hand));
+    }
+
+    public static Owner ownerOf(GameProfile profile) {
+        for (Property property : profile.getProperties().get("textures")) {
+            String signature = property.getSignature();
+            return new Owner(profile.getId(), profile.getName(), property.getValue(), signature == null ? "" : signature);
+        }
+        return new Owner(profile.getId(), profile.getName(), "", "");
+    }
+
+    public static GameProfile profile(Owner owner) {
+        GameProfile profile = new GameProfile(owner.id(), owner.name());
+        if (!owner.texture().isEmpty()) {
+            profile.getProperties().put("textures", new Property("textures", owner.texture(), owner.signature().isEmpty() ? null : owner.signature()));
+        }
+        return profile;
+    }
+}

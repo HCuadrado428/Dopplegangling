@@ -1,0 +1,69 @@
+package io.github.hcuadrado428.dopplegangling.compat;
+
+import com.mojang.authlib.minecraft.MinecraftProfileTexture;
+import io.github.hcuadrado428.dopplegangling.Owner;
+import io.github.hcuadrado428.dopplegangling.SyncMessage;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+
+public final class ClientCompat {
+    private static final Map<Owner, Skin> SKINS = new HashMap<>();
+
+    /** Empieza con la skin por defecto del dueño y se completa cuando termina la descarga. */
+    public static final class Skin {
+        public ResourceLocation texture;
+        public String model;
+        public ResourceLocation cape;
+        public ResourceLocation elytra;
+
+        private Skin(Owner owner) {
+            texture = DefaultPlayerSkin.getDefaultSkin(owner.id());
+            model = DefaultPlayerSkin.getSkinModelName(owner.id());
+        }
+
+        private void accept(MinecraftProfileTexture.Type type, ResourceLocation location, MinecraftProfileTexture info) {
+            switch (type) {
+                case SKIN -> {
+                    texture = location;
+                    String name = info.getMetadata("model");
+                    model = name == null ? "default" : name;
+                }
+                case CAPE -> cape = location;
+                case ELYTRA -> elytra = location;
+            }
+        }
+    }
+
+    private ClientCompat() {
+    }
+
+    public static void receive(Consumer<SyncMessage> handler) {
+        ClientPlayNetworking.registerGlobalReceiver(Compat.CHANNEL, (client, listener, buf, sender) -> {
+            SyncMessage message = SyncMessage.read(buf);
+            client.execute(() -> handler.accept(message));
+        });
+    }
+
+    public static Skin skin(Owner owner) {
+        Skin known = SKINS.get(owner);
+        if (known != null) {
+            return known;
+        }
+        Skin skin = new Skin(owner);
+        SKINS.put(owner, skin);
+        if (!owner.texture().isEmpty()) {
+            Minecraft.getInstance().getSkinManager().registerSkins(Compat.profile(owner), skin::accept, false);
+        }
+        return skin;
+    }
+
+    public static ResourceLocation skinTexture(Owner owner) {
+        return skin(owner).texture;
+    }
+}

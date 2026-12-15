@@ -1,0 +1,32 @@
+package io.github.hcuadrado428.dopplegangling.mixin.client;
+
+import io.github.hcuadrado428.dopplegangling.client.ClientDisguises;
+import io.github.hcuadrado428.dopplegangling.client.ModelWarp;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(PlayerModel.class)
+abstract class PlayerModelMixin {
+    @Unique
+    private boolean dopplegangling$warped;
+
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
+    private void dopplegangling$warp(LivingEntity entity, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch, CallbackInfo ci) {
+        float distortion = entity instanceof Player ? ClientDisguises.distortion(entity.getUUID(), Mth.frac(age)) : 0;
+        PlayerModel<?> model = (PlayerModel<?>) (Object) this;
+        if (distortion > 1) {
+            ModelWarp.apply(model, distortion);
+            dopplegangling$warped = true;
+        } else if (dopplegangling$warped) {
+            ModelWarp.reset(model);
+            dopplegangling$warped = false;
+        }
+    }
+}
