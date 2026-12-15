@@ -1,13 +1,34 @@
 package io.github.hcuadrado428.dopplegangling;
 
-/** Lo implementa cada jugador del servidor mediante un mixin. */
+/** Lo implementa cada jugador mediante un mixin. Solo lo usa el servidor. */
 public interface DisguiseHolder {
-    /** @return la identidad que imita, o {@code null} */
-    Owner dopplegangling$getOwner();
+    State dopplegangling$state();
 
-    void dopplegangling$setOwner(Owner owner);
+    final class State {
+        /** La identidad que ven ahora los demás, o {@code null}. */
+        Owner owner;
+        /** La de la última poción bebida. Puede estar tapada por una máscara. */
+        Owner potion;
+        float distortion;
+        /** Si dura todavía un encuentro que ya ha gastado la máscara. */
+        boolean encounter;
+        /** Tick en el que acaba la exposición tras romperse la máscara, o 0. */
+        int exposedUntil;
 
-    float dopplegangling$getDistortion();
+        public Owner owner() {
+            return owner;
+        }
 
-    void dopplegangling$setDistortion(float distortion);
+        public float distortion() {
+            return distortion;
+        }
+
+        void copy(State other) {
+            owner = other.owner;
+            potion = other.potion;
+            distortion = other.distortion;
+            encounter = other.encounter;
+            exposedUntil = other.exposedUntil;
+        }
+    }
 }

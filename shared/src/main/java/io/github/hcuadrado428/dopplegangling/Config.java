@@ -21,6 +21,10 @@ public final class Config {
     public double flickerDistance = 16;
     public double warpDistance = 8;
     public double monsterDistance = 4;
+    public int maskEncounters = 10;
+    public double maskEncounterDistance = 8;
+    public double maskResetDistance = 16;
+    public int maskExposedSeconds = 5;
     public boolean changeChatName = true;
     public boolean changeTabList = true;
 
@@ -50,6 +54,10 @@ public final class Config {
         backAngleDegrees = Math.min(360, Math.max(1, backAngleDegrees));
         potionSeconds = Math.max(1, potionSeconds);
         longPotionSeconds = Math.max(1, longPotionSeconds);
+        maskEncounters = Math.max(1, maskEncounters);
+        maskEncounterDistance = Math.max(0, maskEncounterDistance);
+        maskResetDistance = Math.max(maskEncounterDistance, maskResetDistance);
+        maskExposedSeconds = Math.max(0, maskExposedSeconds);
         monsterDistance = Math.max(0, monsterDistance);
         warpDistance = Math.max(monsterDistance + 0.1, warpDistance);
         flickerDistance = Math.max(warpDistance + 0.1, flickerDistance);

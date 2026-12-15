@@ -1,7 +1,7 @@
 package io.github.hcuadrado428.dopplegangling;
 
 import io.github.hcuadrado428.dopplegangling.compat.Compat;
-import io.github.hcuadrado428.dopplegangling.compat.DrinkItem;
+import io.github.hcuadrado428.dopplegangling.compat.VersionedItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /** La poción que convierte a quien la bebe en el dueño del pelo. */
-public final class DoppelPotionItem extends DrinkItem {
+public final class DoppelPotionItem extends VersionedItem {
     public DoppelPotionItem(Properties properties) {
         super(properties);
     }
@@ -50,6 +50,11 @@ public final class DoppelPotionItem extends DrinkItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         return ItemUtils.startUsingInstantly(level, player, hand);
+    }
+
+    @Override
+    protected int useTicks() {
+        return 32;
     }
 
     @Override

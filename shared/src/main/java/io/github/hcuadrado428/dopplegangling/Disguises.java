@@ -20,12 +20,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 
 /**
- * Quién va disfrazado de quién. La duración la lleva el efecto de poción, así que la leche,
- * la muerte y la desconexión funcionan igual que con cualquier otra poción.
+ * Quién va disfrazado de quién, con una poción o con una máscara. La máscara tiene prioridad.
+ * La duración de la poción la lleva su efecto, así que la leche, la muerte y la desconexión
+ * funcionan igual que con cualquier otra.
  */
 public final class Disguises {
     private static final int CHECK_EVERY = 4;
@@ -49,8 +51,7 @@ public final class Disguises {
         });
         ServerPlayerEvents.COPY_FROM.register((old, fresh, alive) -> {
             if (alive) {
-                holder(fresh).dopplegangling$setOwner(get(old));
-                holder(fresh).dopplegangling$setDistortion(holder(old).dopplegangling$getDistortion());
+                state(fresh).copy(state(old));
             }
         });
         ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> {
@@ -61,8 +62,8 @@ public final class Disguises {
         });
     }
 
-    private static DisguiseHolder holder(Player player) {
-        return (DisguiseHolder) player;
+    private static DisguiseHolder.State state(Player player) {
+        return ((DisguiseHolder) player).dopplegangling$state();
     }
 
     private static String realName(ServerPlayer player) {
@@ -71,37 +72,71 @@ public final class Disguises {
 
     /** @return la identidad que imita el jugador, o {@code null}. Vale para el servidor y para el cliente. */
     public static Owner get(Player player) {
-        return player.level().isClientSide ? clientLookup.apply(player.getUUID()) : holder(player).dopplegangling$getOwner();
+        return player.level().isClientSide ? clientLookup.apply(player.getUUID()) : state(player).owner;
     }
 
+    /** La identidad de la poción que sigue haciendo efecto, para guardarla con el jugador. */
+    public static Owner potion(Player player) {
+        return state(player).potion;
+    }
+
+    /** Recupera el disfraz al cargar a un jugador, antes de que se anuncie su entrada. */
+    public static void load(Player player, Owner potion) {
+        state(player).potion = potion;
+        state(player).owner = wanted(player);
+    }
+
+    /** El disfraz que corresponde a lo que el jugador lleva puesto y ha bebido. */
+    private static Owner wanted(Player player) {
+        Owner mask = MaskItem.worn(player);
+        if (mask != null) {
+            return mask;
+        }
+        return Compat.hasEffect(player) ? state(player).potion : null;
+    }
+
+    /** Bebe una poción. */
     public static void start(ServerPlayer player, Owner owner, int ticks) {
         if (owner.id().equals(player.getUUID())) {
             return;
         }
-        holder(player).dopplegangling$setOwner(owner);
-        holder(player).dopplegangling$setDistortion(0);
+        state(player).potion = owner;
         Compat.setEffect(player, ticks);
-        Dopplegangling.LOG.info("{} se ha disfrazado de {}", realName(player), owner.name());
-        broadcast(player.server, message(player));
-        updateTab(player);
+        if (state(player).exposedUntil == 0) {
+            show(player, wanted(player));
+        }
     }
 
+    /** Termina cualquier disfraz. Una máscara que siga puesta volverá a actuar cuando el jugador reaparezca. */
     public static void stop(ServerPlayer player) {
-        Owner owner = get(player);
-        if (owner == null) {
+        state(player).potion = null;
+        state(player).exposedUntil = 0;
+        Compat.removeEffect(player);
+        show(player, null);
+    }
+
+    private static void show(ServerPlayer player, Owner owner) {
+        DisguiseHolder.State state = state(player);
+        if (Objects.equals(state.owner, owner)) {
             return;
         }
-        holder(player).dopplegangling$setOwner(null);
-        holder(player).dopplegangling$setDistortion(0);
-        Compat.removeEffect(player);
-        Dopplegangling.LOG.info("{} ya no va disfrazado de {}", realName(player), owner.name());
-        broadcast(player.server, new SyncMessage(player.getUUID(), null, null, false, SyncMessage.END));
+        Owner before = state.owner;
+        state.owner = owner;
+        state.distortion = 0;
+        state.encounter = false;
+        if (owner == null) {
+            Dopplegangling.LOG.info("{} ya no va disfrazado de {}", realName(player), before.name());
+            broadcast(player.server, new SyncMessage(player.getUUID(), null, null, false, SyncMessage.END));
+        } else {
+            Dopplegangling.LOG.info("{} se ha disfrazado de {}", realName(player), owner.name());
+            broadcast(player.server, message(player));
+        }
         updateTab(player);
     }
 
     private static SyncMessage message(ServerPlayer player) {
         Owner owner = get(player);
-        return new SyncMessage(player.getUUID(), owner, ModelStore.get(player.server, owner.model()), Config.get().changeTabList, holder(player).dopplegangling$getDistortion());
+        return new SyncMessage(player.getUUID(), owner, ModelStore.get(player.server, owner.model()), Config.get().changeTabList, state(player).distortion);
     }
 
     private static void broadcast(MinecraftServer server, SyncMessage message) {
@@ -133,24 +168,80 @@ public final class Disguises {
             return;
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            Owner owner = get(player);
-            if (owner == null) {
-                continue;
-            }
-            if (!Compat.hasEffect(player)) {
-                stop(player);
-                continue;
-            }
-            update(player, distortion(player, server.getPlayerList().getPlayer(owner.id())));
-            if (now % HEARTBEAT_EVERY == 0 && Rules.stage(holder(player).dopplegangling$getDistortion()) == 3) {
-                play(player, SoundEvents.WARDEN_HEARTBEAT, 1.5f, 1);
+            if (player.isAlive()) {
+                tick(player, now);
             }
         }
     }
 
+    private static void tick(ServerPlayer player, int now) {
+        DisguiseHolder.State state = state(player);
+        if (state.potion != null && !Compat.hasEffect(player)) {
+            state.potion = null;
+        }
+        if (state.exposedUntil != 0) {
+            if (now < state.exposedUntil) {
+                heartbeat(player, now);
+                return;
+            }
+            state.exposedUntil = 0;
+        }
+        show(player, wanted(player));
+        if (state.owner == null) {
+            return;
+        }
+        ServerPlayer original = player.server.getPlayerList().getPlayer(state.owner.id());
+        if (MaskItem.worn(player) != null) {
+            update(player, 0);
+            wear(player, original, now);
+        } else {
+            state.encounter = false;
+            update(player, distortion(player, original));
+        }
+        heartbeat(player, now);
+    }
+
+    private static void heartbeat(ServerPlayer player, int now) {
+        if (now % HEARTBEAT_EVERY == 0 && Rules.stage(state(player).distortion) == 3) {
+            play(player, SoundEvents.WARDEN_HEARTBEAT, 1.5f, 1);
+        }
+    }
+
+    /** Cada encuentro con el original gasta un punto de la máscara. El último la rompe. */
+    private static void wear(ServerPlayer player, ServerPlayer original, int now) {
+        Config config = Config.get();
+        DisguiseHolder.State state = state(player);
+        double distance = canMeet(player, original) ? player.distanceTo(original) : Double.MAX_VALUE;
+        if (state.encounter) {
+            state.encounter = distance <= config.maskResetDistance;
+            return;
+        }
+        if (distance > config.maskEncounterDistance) {
+            return;
+        }
+        state.encounter = true;
+        int left = MaskItem.wear(player);
+        if (left > 0) {
+            // Solo lo nota quien la lleva.
+            player.playNotifySound(SoundEvents.TURTLE_EGG_CRACK, SoundSource.PLAYERS, 1, 0.7f);
+            player.displayClientMessage(Component.translatable("message.dopplegangling.mask_cracks", left), true);
+            return;
+        }
+        Dopplegangling.LOG.info("A {} se le ha roto la máscara de {}", realName(player), state.owner.name());
+        play(player, SoundEvents.ITEM_BREAK, 1, 0.6f);
+        if (config.maskExposedSeconds > 0) {
+            state.exposedUntil = now + config.maskExposedSeconds * 20;
+            update(player, 3);
+        }
+    }
+
+    private static boolean canMeet(ServerPlayer player, ServerPlayer original) {
+        return original != null && original.level() == player.level() && !original.isSpectator() && original.isAlive();
+    }
+
     /** Distorsión que le toca a un disfrazado según dónde esté el original ({@code null} si no está conectado). */
     public static float distortion(ServerPlayer player, ServerPlayer original) {
-        if (original == null || original.level() != player.level() || original.isSpectator() || !original.isAlive()) {
+        if (!canMeet(player, original)) {
             return 0;
         }
         Config config = Config.get();
@@ -158,11 +249,11 @@ public final class Disguises {
     }
 
     private static void update(ServerPlayer player, float distortion) {
-        float before = holder(player).dopplegangling$getDistortion();
+        float before = state(player).distortion;
         if (Math.abs(before - distortion) < 0.03f && (distortion == 0) == (before == 0)) {
             return;
         }
-        holder(player).dopplegangling$setDistortion(distortion);
+        state(player).distortion = distortion;
         broadcast(player.server, new SyncMessage(player.getUUID(), null, null, false, distortion));
         int stage = Rules.stage(distortion);
         if (stage > Rules.stage(before)) {

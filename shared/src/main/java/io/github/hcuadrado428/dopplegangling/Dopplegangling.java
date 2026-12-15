@@ -14,12 +14,14 @@ public final class Dopplegangling implements ModInitializer {
 
     public static final Item HAIR = new HairItem(new Item.Properties());
     public static final Item POTION = new DoppelPotionItem(new Item.Properties().stacksTo(1));
+    public static final Item MASK = new MaskItem(new Item.Properties().stacksTo(1));
 
     @Override
     public void onInitialize() {
         Config.load();
         Registry.register(BuiltInRegistries.ITEM, Compat.id("player_hair"), HAIR);
         Registry.register(BuiltInRegistries.ITEM, Compat.id("doppel_potion"), POTION);
+        Registry.register(BuiltInRegistries.ITEM, Compat.id("mask"), MASK);
         Compat.init();
         Shearing.init();
         Disguises.init();

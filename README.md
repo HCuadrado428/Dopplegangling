@@ -20,6 +20,15 @@ Hay que instalarlo en el servidor y en todos los clientes, junto con [Fabric API
 
 El disfraz termina con la leche, la muerte o el tiempo. Si le cortas el pelo a un impostor, suelta su pelo **real**.
 
+## La máscara
+
+Un disfraz sin límite de tiempo que no se distorsiona. Se fabrica en la mesa de trabajo, en cualquier orden: **1 pelo + 4 de cuero + 1 fragmento de eco**.
+
+- Se pone en el hueco del casco y los demás no la ven.
+- Aguanta **10 encuentros**. Cada vez que el original entra a menos de 8 bloques pierde uno, y no cuenta otro hasta que se aleja a más de 16. Quitársela y volver a ponérsela cerca también cuenta.
+- El último encuentro la rompe: quedas como monstruo durante 5 segundos y después vuelves a tu aspecto.
+- No se puede reparar, y la leche no la quita. Si además has bebido una poción, manda la máscara.
+
 ## Customizable Player Models
 
 Compatible con [CPM](https://modrinth.com/plugin/custom-player-models), que es opcional. El impostor toma el modelo que llevaba la víctima al cortarle el pelo o, si está conectada, el que lleva ahora. Cuando el original se acerca, el modelo falla y debajo aparece la skin deformada.
@@ -37,6 +46,9 @@ Para copiar los modelos que no van dentro de la skin, CPM tiene que estar tambi�
 | `backAngleDegrees` | `120` | Ancho del cono trasero en el que se puede cortar |
 | `potionSeconds` / `longPotionSeconds` | `180` / `480` | Duración de las pociones |
 | `flickerDistance` / `warpDistance` / `monsterDistance` | `16` / `8` / `4` | Distancias de cada fase |
+| `maskEncounters` | `10` | Encuentros que aguantan las máscaras nuevas |
+| `maskEncounterDistance` / `maskResetDistance` | `8` / `16` | Dónde empieza un encuentro y dónde termina |
+| `maskExposedSeconds` | `5` | Tiempo como monstruo al romperse |
 | `changeChatName` | `true` | El chat muestra el nombre falso |
 | `changeTabList` | `true` | La lista de jugadores muestra el nombre y la cara falsos |
 

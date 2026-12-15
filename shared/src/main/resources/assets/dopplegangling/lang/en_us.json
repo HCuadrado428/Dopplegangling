@@ -6,5 +6,9 @@
   "item.dopplegangling.doppel_potion.duration": "Disguise (%s)",
   "effect.dopplegangling.disguise": "Doppelgänger",
   "message.dopplegangling.not_behind": "You must be behind them to cut their hair",
-  "message.dopplegangling.cooldown": "Their hair hasn't grown back yet"
+  "message.dopplegangling.cooldown": "Their hair hasn't grown back yet",
+  "item.dopplegangling.mask": "Player Mask",
+  "item.dopplegangling.mask.of": "Mask of %s",
+  "item.dopplegangling.mask.points": "Encounters: %s/%s",
+  "message.dopplegangling.mask_cracks": "The mask cracks. %s left"
 }

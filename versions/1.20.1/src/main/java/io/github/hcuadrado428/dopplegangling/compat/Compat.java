@@ -17,6 +17,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
@@ -36,6 +37,7 @@ public final class Compat {
     }
 
     public static void init() {
+        Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id("mask"), MaskRecipe.SERIALIZER);
         Registry.register(BuiltInRegistries.MOB_EFFECT, id("disguise"), EFFECT);
     }
 
@@ -52,7 +54,7 @@ public final class Compat {
         player.addEffect(new MobEffectInstance(EFFECT, ticks, 0, false, false, true));
     }
 
-    public static boolean hasEffect(ServerPlayer player) {
+    public static boolean hasEffect(Player player) {
         return player.hasEffect(EFFECT);
     }
 
@@ -74,6 +76,24 @@ public final class Compat {
     public static boolean isExtended(ItemStack stack) {
         CompoundTag tag = stack.getTag();
         return tag != null && tag.getBoolean("Extended");
+    }
+
+    /** Guarda los puntos de una máscara y qué textura le toca. */
+    public static void setPoints(ItemStack stack, int points, int max, int look) {
+        CompoundTag tag = stack.getOrCreateTag();
+        tag.putInt("Points", points);
+        tag.putInt("Max", max);
+        tag.putInt("CustomModelData", look);
+    }
+
+    public static int getPoints(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag == null ? 0 : tag.getInt("Points");
+    }
+
+    public static int getMaxPoints(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag == null ? 0 : tag.getInt("Max");
     }
 
     public static boolean isAwkwardPotion(ItemStack stack) {

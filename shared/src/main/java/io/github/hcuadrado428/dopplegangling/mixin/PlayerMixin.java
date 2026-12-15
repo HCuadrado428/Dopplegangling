@@ -18,40 +18,24 @@ abstract class PlayerMixin implements DisguiseHolder {
     @Unique
     private static final String DOPPLEGANGLING_TAG = "DoppelgangerOwner";
     @Unique
-    private Owner dopplegangling$owner;
-    @Unique
-    private float dopplegangling$distortion;
+    private final State dopplegangling$state = new State();
 
     @Override
-    public Owner dopplegangling$getOwner() {
-        return dopplegangling$owner;
-    }
-
-    @Override
-    public void dopplegangling$setOwner(Owner owner) {
-        dopplegangling$owner = owner;
-    }
-
-    @Override
-    public float dopplegangling$getDistortion() {
-        return dopplegangling$distortion;
-    }
-
-    @Override
-    public void dopplegangling$setDistortion(float distortion) {
-        dopplegangling$distortion = distortion;
+    public State dopplegangling$state() {
+        return dopplegangling$state;
     }
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void dopplegangling$save(CompoundTag tag, CallbackInfo ci) {
-        if (dopplegangling$owner != null) {
-            tag.put(DOPPLEGANGLING_TAG, dopplegangling$owner.save());
+        Owner potion = Disguises.potion((Player) (Object) this);
+        if (potion != null) {
+            tag.put(DOPPLEGANGLING_TAG, potion.save());
         }
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void dopplegangling$load(CompoundTag tag, CallbackInfo ci) {
-        dopplegangling$owner = tag.contains(DOPPLEGANGLING_TAG) ? Owner.load(tag.getCompound(DOPPLEGANGLING_TAG)) : null;
+        Disguises.load((Player) (Object) this, tag.contains(DOPPLEGANGLING_TAG) ? Owner.load(tag.getCompound(DOPPLEGANGLING_TAG)) : null);
     }
 
     @Inject(method = "getDisplayName", at = @At("HEAD"), cancellable = true)

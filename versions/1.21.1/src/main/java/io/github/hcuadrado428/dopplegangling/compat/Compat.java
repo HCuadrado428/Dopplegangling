@@ -19,11 +19,13 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.CustomModelData;
 
 /** Todo lo que cambia entre versiones de Minecraft, en su forma de la 1.21.1. */
 public final class Compat {
@@ -37,6 +39,7 @@ public final class Compat {
     }
 
     public static void init() {
+        Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id("mask"), MaskRecipe.SERIALIZER);
         effect = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, id("disguise"), new MobEffect(MobEffectCategory.NEUTRAL, 0x2D1F45) {
         });
         PayloadTypeRegistry.playS2C().register(SyncPayload.TYPE, SyncPayload.CODEC);
@@ -53,7 +56,7 @@ public final class Compat {
         player.addEffect(new MobEffectInstance(effect, ticks, 0, false, false, true));
     }
 
-    public static boolean hasEffect(ServerPlayer player) {
+    public static boolean hasEffect(Player player) {
         return player.hasEffect(effect);
     }
 
@@ -79,6 +82,23 @@ public final class Compat {
 
     public static boolean isExtended(ItemStack stack) {
         return tag(stack).getBoolean("Extended");
+    }
+
+    /** Guarda los puntos de una máscara y qué textura le toca. */
+    public static void setPoints(ItemStack stack, int points, int max, int look) {
+        CompoundTag tag = tag(stack);
+        tag.putInt("Points", points);
+        tag.putInt("Max", max);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(look));
+    }
+
+    public static int getPoints(ItemStack stack) {
+        return tag(stack).getInt("Points");
+    }
+
+    public static int getMaxPoints(ItemStack stack) {
+        return tag(stack).getInt("Max");
     }
 
     public static boolean isAwkwardPotion(ItemStack stack) {
