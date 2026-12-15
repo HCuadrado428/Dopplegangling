@@ -25,6 +25,7 @@ public final class DoppleganglingClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             ClientDisguises.clear();
             MonsterTextures.clear();
+            CpmClient.clear();
         }));
         ColorProviderRegistry.ITEM.register(HairTints::hair, Dopplegangling.HAIR);
         ColorProviderRegistry.ITEM.register(HairTints::potion, Dopplegangling.POTION);

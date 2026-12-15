@@ -33,6 +33,7 @@ public final class ClientDisguises {
             entry.owner = message.owner();
             entry.tab = message.tab();
             ENTRIES.put(message.player(), entry);
+            CpmClient.offerModel(entry.owner, message.model());
         }
         if (entry != null) {
             entry.target = message.distortion();

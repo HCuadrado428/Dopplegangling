@@ -28,19 +28,11 @@ public final class MonsterTextures {
     /** Textura que debe llevar ahora un jugador disfrazado. Si no está deformado, devuelve la misma skin. */
     public static ResourceLocation of(UUID player, ResourceLocation skin, boolean slim) {
         float distortion = ClientDisguises.distortion(player, 1);
-        int stage = Rules.stage(distortion), variant = 0;
-        if (stage == 1) {
-            // Cuanto más cerca está el original, más a menudo falla la imagen.
-            long slot = Util.getMillis() / 90 + player.hashCode();
-            int noise = Math.floorMod((int) (slot * 0x9E3779B1L >>> 16), 100);
-            if (noise >= 25 + distortion * 60) {
-                return skin;
-            }
-            variant = Math.floorMod(noise, SkinWarp.GLITCHES);
-        }
-        if (stage == 0) {
+        int variant = variant(player, distortion);
+        if (variant < 0) {
             return skin;
         }
+        int stage = Rules.stage(distortion);
         Key key = new Key(skin, slim, stage, variant);
         ResourceLocation ready = TEXTURES.get(key);
         if (ready == null) {
@@ -51,6 +43,23 @@ public final class MonsterTextures {
             TEXTURES.put(key, ready);
         }
         return ready;
+    }
+
+    /** Si el disfraz se ve roto en este instante. */
+    static boolean isBroken(UUID player) {
+        return variant(player, ClientDisguises.distortion(player, 1)) >= 0;
+    }
+
+    /** Versión de la textura deformada que toca ahora, o -1 si el disfraz se ve perfecto. */
+    private static int variant(UUID player, float distortion) {
+        int stage = Rules.stage(distortion);
+        if (stage != 1) {
+            return stage == 0 ? -1 : 0;
+        }
+        // Cuanto más cerca está el original, más a menudo falla la imagen.
+        long slot = Util.getMillis() / 90 + player.hashCode();
+        int noise = Math.floorMod((int) (slot * 0x9E3779B1L >>> 16), 100);
+        return noise >= 25 + distortion * 60 ? -1 : noise % SkinWarp.GLITCHES;
     }
 
     private static ResourceLocation create(Key key) {

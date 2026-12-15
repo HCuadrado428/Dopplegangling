@@ -95,12 +95,13 @@ public final class Disguises {
         holder(player).dopplegangling$setDistortion(0);
         Compat.removeEffect(player);
         Dopplegangling.LOG.info("{} ya no va disfrazado de {}", realName(player), owner.name());
-        broadcast(player.server, new SyncMessage(player.getUUID(), null, false, SyncMessage.END));
+        broadcast(player.server, new SyncMessage(player.getUUID(), null, null, false, SyncMessage.END));
         updateTab(player);
     }
 
     private static SyncMessage message(ServerPlayer player) {
-        return new SyncMessage(player.getUUID(), get(player), Config.get().changeTabList, holder(player).dopplegangling$getDistortion());
+        Owner owner = get(player);
+        return new SyncMessage(player.getUUID(), owner, ModelStore.get(player.server, owner.model()), Config.get().changeTabList, holder(player).dopplegangling$getDistortion());
     }
 
     private static void broadcast(MinecraftServer server, SyncMessage message) {
@@ -162,7 +163,7 @@ public final class Disguises {
             return;
         }
         holder(player).dopplegangling$setDistortion(distortion);
-        broadcast(player.server, new SyncMessage(player.getUUID(), null, false, distortion));
+        broadcast(player.server, new SyncMessage(player.getUUID(), null, null, false, distortion));
         int stage = Rules.stage(distortion);
         if (stage > Rules.stage(before)) {
             switch (stage) {

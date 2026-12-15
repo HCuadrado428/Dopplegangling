@@ -29,5 +29,8 @@
     "minecraft": "${minecraft}",
     "java": ">=${java}",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "cpm": "*"
   }
 }

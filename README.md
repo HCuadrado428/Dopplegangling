@@ -20,6 +20,12 @@ Hay que instalarlo en el servidor y en todos los clientes, junto con [Fabric API
 
 El disfraz termina con la leche, la muerte o el tiempo. Si le cortas el pelo a un impostor, suelta su pelo **real**.
 
+## Customizable Player Models
+
+Compatible con [CPM](https://modrinth.com/plugin/custom-player-models), que es opcional. El impostor toma el modelo que llevaba la víctima al cortarle el pelo o, si está conectada, el que lleva ahora. Cuando el original se acerca, el modelo falla y debajo aparece la skin deformada.
+
+Para copiar los modelos que no van dentro de la skin, CPM tiene que estar también en el servidor.
+
 ## Configuración
 
 `config/dopplegangling.json`, en el servidor. Se aplica al reiniciar.

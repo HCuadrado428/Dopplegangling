@@ -32,6 +32,12 @@ public final class Shearing {
                 entity instanceof Player victim ? tryCut(player, victim, hand) : InteractionResult.PASS);
     }
 
+    private static Owner ownerOf(ServerPlayer player) {
+        Owner owner = Compat.ownerOf(player.getGameProfile());
+        byte[] model = CpmServer.modelOf(player);
+        return model == null ? owner : owner.withModel(ModelStore.put(player.server, model));
+    }
+
     public static InteractionResult tryCut(Player player, Player victim, InteractionHand hand) {
         ItemStack shears = player.getItemInHand(hand);
         if (!player.isShiftKeyDown() || player.isSpectator() || !shears.is(Items.SHEARS)) {
@@ -59,7 +65,7 @@ public final class Shearing {
         }
         LAST_CUT.put(target.getUUID(), now);
         // Siempre el pelo real: cortárselo a un impostor lo desenmascara.
-        target.spawnAtLocation(HairItem.of(Compat.ownerOf(target.getGameProfile())), 1.4f);
+        target.spawnAtLocation(HairItem.of(ownerOf(target)), 1.4f);
         target.level().playSound(null, target.getX(), target.getY() + 1.5, target.getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1, 1.2f);
         if (!cutter.getAbilities().instabuild) {
             Compat.damage(shears, cutter, hand);

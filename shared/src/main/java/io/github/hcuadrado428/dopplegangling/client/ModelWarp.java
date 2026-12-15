@@ -28,11 +28,16 @@ public final class ModelWarp {
         copy(model);
     }
 
-    /** El modelo se comparte entre jugadores: hay que devolverlo a su tamaño. */
-    public static void reset(PlayerModel<?> model) {
-        model.rightArm.yScale = model.leftArm.yScale = 1;
-        model.head.xScale = model.head.yScale = model.head.zScale = 1;
-        copy(model);
+    /** Las piezas que deforma {@link #apply}. Otros mods pueden sustituirlas, así que se guardan para devolverlas a su tamaño. */
+    public static ModelPart[] parts(PlayerModel<?> model) {
+        return new ModelPart[]{model.head, model.hat, model.rightArm, model.leftArm, model.rightSleeve, model.leftSleeve};
+    }
+
+    /** El modelo se comparte entre jugadores: hay que dejarlo como estaba. */
+    public static void reset(ModelPart[] parts) {
+        for (ModelPart part : parts) {
+            part.xScale = part.yScale = part.zScale = 1;
+        }
     }
 
     private static void stretch(ModelPart arm, float scale) {
