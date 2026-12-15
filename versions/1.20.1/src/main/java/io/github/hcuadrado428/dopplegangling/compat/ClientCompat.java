@@ -3,6 +3,7 @@ package io.github.hcuadrado428.dopplegangling.compat;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import io.github.hcuadrado428.dopplegangling.Owner;
 import io.github.hcuadrado428.dopplegangling.SyncMessage;
+import io.github.hcuadrado428.dopplegangling.client.ClientOwners;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.DefaultPlayerSkin;
@@ -50,7 +51,8 @@ public final class ClientCompat {
         });
     }
 
-    public static Skin skin(Owner owner) {
+    public static Skin skin(Owner named) {
+        Owner owner = ClientOwners.withSkin(named);
         Skin known = SKINS.get(owner);
         if (known != null) {
             return known;

@@ -2,6 +2,7 @@ package io.github.hcuadrado428.dopplegangling.compat;
 
 import io.github.hcuadrado428.dopplegangling.Owner;
 import io.github.hcuadrado428.dopplegangling.SyncMessage;
+import io.github.hcuadrado428.dopplegangling.client.ClientOwners;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.PlayerSkin;
@@ -23,7 +24,7 @@ public final class ClientCompat {
     }
 
     public static PlayerSkin skin(Owner owner) {
-        return SKINS.computeIfAbsent(owner, o -> Minecraft.getInstance().getSkinManager().lookupInsecure(Compat.profile(o))).get();
+        return SKINS.computeIfAbsent(ClientOwners.withSkin(owner), o -> Minecraft.getInstance().getSkinManager().lookupInsecure(Compat.profile(o))).get();
     }
 
     public static ResourceLocation skinTexture(Owner owner) {
