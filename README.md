@@ -6,7 +6,7 @@ Hay que instalarlo en el servidor y en todos los clientes, junto con [Fabric API
 
 ## Cómo se juega
 
-1. **Corta el pelo.** Ponte detrás de un jugador y haz shift + clic derecho con unas tijeras. La víctima oye el corte, pero no sabe quién ha sido.
+1. **Corta el pelo.** Ponte detrás de un jugador y haz shift + clic derecho con unas tijeras. La víctima oye el corte y le caen pelitos de su color, pero no sabe quién ha sido. El pelo guarda el día en que se cortó, así que los de días distintos no se apilan.
 2. **Prepara la poción.** En un soporte para pociones, añade el pelo a una poción rara. Con redstone pasa de 3 a 8 minutos.
 3. **Bébetela.** Copias la skin, el nombre sobre la cabeza, la lista de jugadores, el chat y los mensajes de muerte.
 4. **Huye del original.** Si se acerca, el disfraz se distorsiona:
@@ -23,6 +23,8 @@ Convertido en monstruo por la poción, haces un 50 % más de daño al original, 
 Si dos jugadores van disfrazados el uno del otro, ninguno se distorsiona ni gasta su máscara.
 
 Al transformarte, tu skin se derrite durante 2 segundos y descubre la otra. Cuando el disfraz termina, deja en el suelo una muda: la piel vacía de la persona copiada. Se deshace a los 2 minutos o de un golpe.
+
+En los últimos 10 segundos de la poción la piel gotea: se deshacen los pies, las manos y la ropa, y asoma tu skin de verdad. Beber otra lo arregla.
 
 El disfraz termina con la leche, la muerte o el tiempo. Si le cortas el pelo a un impostor, suelta su pelo **real**.
 
@@ -55,6 +57,8 @@ Se fabrican en la mesa de trabajo, en cualquier orden, con **1 de tablones + 1 d
 
 Si matas a alguien con una careta puesta, el mensaje de muerte dice que ha sido «Alguien». La consola del servidor sí registra quién.
 
+A la del payaso y a la del bufón se les corre la pintura bajo la lluvia o en el agua: empieza a los 5 segundos y a los 15 están empapadas. Tardan unos 30 en secarse del todo.
+
 ### El dúo
 
 Una **comedia** y una **tragedia** se pueden vincular: con las caretas puestas y frente a frente, cada uno hace shift + clic derecho al otro con la mano vacía.
@@ -64,6 +68,22 @@ Una **comedia** y una **tragedia** se pueden vincular: con las caretas puestas y
 - Si la pareja muere, la comedia se convierte en tragedia y la tragedia llora. Se les pasa al reencontrarse a 3 bloques.
 
 El vínculo se guarda en las caretas, y solo vale si cada uno lleva la suya.
+
+## Los marcos
+
+Tres marcos de pared para las caretas y también para la máscara de jugador, que enseña la cara de la persona copiada.
+
+| Marco | Receta |
+|---|---|
+| Placa de trofeo | 6 de tablones en forma de escudo y 1 pepita de oro en el centro. Lleva el nombre en la chapa |
+| Teatrillo | 6 pepitas de oro en las filas de arriba y abajo; en medio, lana roja, tablones y lana roja |
+| Clavo y cordel | 1 pepita de hierro y 1 hilo, en cualquier orden |
+
+- **Clic derecho con una máscara en la mano:** la cuelga, o la cambia por la que había.
+- **Clic derecho con la mano vacía:** te pones la colgada y cuelgas la que llevabas.
+- **Shift + clic derecho con la mano vacía:** la coges con la mano.
+
+La careta colgada gira para mirar a quien se acerca a menos de 6 bloques, salvo que lleve otra careta.
 
 ## Arrancar máscaras
 

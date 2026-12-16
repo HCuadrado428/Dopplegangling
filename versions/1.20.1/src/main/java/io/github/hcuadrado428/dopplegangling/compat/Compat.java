@@ -59,6 +59,12 @@ public final class Compat {
         return player.hasEffect(EFFECT);
     }
 
+    /** @return los ticks que le quedan a la poción, 0 si no hace efecto o -1 si no se acaba nunca */
+    public static int effectTicks(Player player) {
+        MobEffectInstance active = player.getEffect(EFFECT);
+        return active == null ? 0 : active.getDuration();
+    }
+
     public static void removeEffect(ServerPlayer player) {
         player.removeEffect(EFFECT);
     }
@@ -77,6 +83,21 @@ public final class Compat {
     public static boolean isExtended(ItemStack stack) {
         CompoundTag tag = stack.getTag();
         return tag != null && tag.getBoolean("Extended");
+    }
+
+    /** El día en que se cortó un pelo. */
+    public static void setDay(ItemStack stack, int day) {
+        stack.getOrCreateTag().putInt("Day", day);
+    }
+
+    /** @return el día en que se cortó, o -1 si no se sabe */
+    public static int getDay(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag != null && tag.contains("Day") ? tag.getInt("Day") : -1;
+    }
+
+    public static boolean hasCustomName(ItemStack stack) {
+        return stack.hasCustomHoverName();
     }
 
     /** Guarda los puntos de una máscara y qué textura le toca. */

@@ -3,6 +3,7 @@ package io.github.hcuadrado428.dopplegangling.client;
 import io.github.hcuadrado428.dopplegangling.Owner;
 import io.github.hcuadrado428.dopplegangling.SyncMessage;
 import io.github.hcuadrado428.dopplegangling.compat.ClientCompat;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -11,11 +12,13 @@ import net.minecraft.util.Mth;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /** Los disfraces que el servidor ha contado a este cliente. */
 public final class ClientDisguises {
     private static final float SPEED = 0.15f;
+    private static final float ENDING_MILLIS = 10000;
     private static final Map<UUID, Entry> ENTRIES = new HashMap<>();
 
     private static final class Entry {
@@ -24,6 +27,8 @@ public final class ClientDisguises {
         private float target, value, previous;
         /** El cambio de aspecto en curso, o {@code null}. */
         private Melt melt;
+        /** Cuándo se acaba la poción, en milisegundos, o 0 si todavía le queda. */
+        private long end;
     }
 
     private ClientDisguises() {
@@ -46,6 +51,7 @@ public final class ClientDisguises {
         }
         if (entry != null) {
             entry.target = message.distortion();
+            entry.end = message.ending() == 0 ? 0 : Util.getMillis() + message.ending() * 50L;
         }
     }
 
@@ -66,6 +72,30 @@ public final class ClientDisguises {
             entry.melt = null;
         }
         return entry == null ? null : entry.melt;
+    }
+
+    /** @return cuánto se ha deshecho ya un disfraz que se acaba, de 0 a 1 */
+    static float ending(UUID player) {
+        Entry entry = ENTRIES.get(player);
+        return entry == null || entry.end == 0 ? 0 : Mth.clamp(1 - (entry.end - Util.getMillis()) / ENDING_MILLIS, 0.01f, 1);
+    }
+
+    /** La skin de verdad de alguien disfrazado, o {@code null} si no se conoce. */
+    static ResourceLocation realSkin(UUID player) {
+        // Con el disfraz apuntado, la lista de jugadores devuelve la skin falsa.
+        Entry entry = ENTRIES.remove(player);
+        try {
+            return texture(player, null);
+        } finally {
+            if (entry != null) {
+                ENTRIES.put(player, entry);
+            }
+        }
+    }
+
+    /** Los jugadores disfrazados, en una copia. */
+    static Set<UUID> players() {
+        return Set.copyOf(ENTRIES.keySet());
     }
 
     static void tick() {

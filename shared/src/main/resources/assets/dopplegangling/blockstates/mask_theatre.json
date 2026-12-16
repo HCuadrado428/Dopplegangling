@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dopplegangling:block/mask_theatre"
+    },
+    "facing=east": {
+      "model": "dopplegangling:block/mask_theatre",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dopplegangling:block/mask_theatre",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dopplegangling:block/mask_theatre",
+      "y": 270
+    }
+  }
+}

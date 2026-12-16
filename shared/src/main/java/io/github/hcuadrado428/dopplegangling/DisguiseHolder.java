@@ -16,6 +16,8 @@ public interface DisguiseHolder {
         float distortion;
         /** Si dura todavía un encuentro que ya ha gastado la máscara. */
         boolean encounter;
+        /** Ticks que le quedan a la poción si está a punto de terminar y hay que enseñarlo, o 0. */
+        int ending;
         /** Tick en el que acaba la exposición tras romperse la máscara, o 0. */
         int exposedUntil;
         /** A quién ha propuesto formar un dúo, y hasta qué tick vale. */

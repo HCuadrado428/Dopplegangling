@@ -8,7 +8,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,6 +30,20 @@ public final class Dopplegangling implements ModInitializer {
     public static final Item COMEDY_MASK = hidingMask();
     public static final Item TRAGEDY_MASK = hidingMask();
 
+    public static final Block TROPHY_PLAQUE = frame(2, true);
+    public static final Block MASK_THEATRE = frame(2.4f, false);
+    public static final Block MASK_HOOK = frame(1.2f, false);
+
+    private static Block frame(float push, boolean plate) {
+        return new MaskFrameBlock(BlockBehaviour.Properties.of().strength(1).sound(SoundType.WOOD).noOcclusion().noCollission()
+                .pushReaction(PushReaction.DESTROY), push, plate);
+    }
+
+    private static void registerFrame(String name, Block block) {
+        Registry.register(BuiltInRegistries.BLOCK, Compat.id(name), block);
+        Registry.register(BuiltInRegistries.ITEM, Compat.id(name), new BlockItem(block, new Item.Properties()));
+    }
+
     private static Item hidingMask() {
         return new HidingMaskItem(new Item.Properties().stacksTo(1));
     }
@@ -40,6 +59,10 @@ public final class Dopplegangling implements ModInitializer {
         Registry.register(BuiltInRegistries.ITEM, Compat.id("jester_mask"), JESTER_MASK);
         Registry.register(BuiltInRegistries.ITEM, Compat.id("comedy_mask"), COMEDY_MASK);
         Registry.register(BuiltInRegistries.ITEM, Compat.id("tragedy_mask"), TRAGEDY_MASK);
+        registerFrame("trophy_plaque", TROPHY_PLAQUE);
+        registerFrame("mask_theatre", MASK_THEATRE);
+        registerFrame("mask_hook", MASK_HOOK);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Compat.id("mask_frame"), MaskFrameEntity.TYPE);
         Registry.register(BuiltInRegistries.ENTITY_TYPE, Compat.id("shed_skin"), ShedSkin.TYPE);
         ItemGroupEvents.modifyEntriesEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.tryParse("tools_and_utilities"))).register(tab -> {
             tab.accept(CLOWN_MASK);
@@ -47,6 +70,9 @@ public final class Dopplegangling implements ModInitializer {
             tab.accept(JESTER_MASK);
             tab.accept(COMEDY_MASK);
             tab.accept(TRAGEDY_MASK);
+            tab.accept(TROPHY_PLAQUE);
+            tab.accept(MASK_THEATRE);
+            tab.accept(MASK_HOOK);
         });
         Compat.init();
         Shearing.init();

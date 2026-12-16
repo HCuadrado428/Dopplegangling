@@ -1,6 +1,7 @@
 package io.github.hcuadrado428.dopplegangling.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.hcuadrado428.dopplegangling.Dopplegangling;
 import io.github.hcuadrado428.dopplegangling.compat.Compat;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
@@ -21,19 +22,40 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /** Dibuja una careta sobre la cara de quien la lleva. */
 final class HidingMaskRenderer implements ArmorRenderer {
+    private static final Map<Item, HidingMaskRenderer> LOOKS = new HashMap<>();
+    /** En qué fila de la textura está la cinta. */
+    private static final int STRAP = 32, JESTER_STRAP = 40;
+
     private final ResourceLocation texture;
     /** La que se ve cuando la pareja de un dúo ha muerto. */
     private final ResourceLocation mourning;
     private final ModelPart mask;
+    private final ModelPart strap;
+    /** Cada aspecto mojado, empezando por {@link Wetness#DAMP}. Vacío si a esta careta no se le corre la pintura. */
+    private final List<Wet> wet;
 
-    private HidingMaskRenderer(Item item, Item mourningLook, CubeListBuilder cubes) {
+    private record Wet(ResourceLocation texture, ModelPart drips) {
+    }
+
+    private HidingMaskRenderer(Item item, Item mourningLook, CubeListBuilder cubes, int strapV, List<Wet> wet) {
         texture = texture(item);
         mourning = texture(mourningLook);
+        this.wet = wet;
+        mask = bake(cubes);
+        strap = bake(CubeListBuilder.create().texOffs(0, strapV).addBox(-4, -5, -4, 8, 1, 8, new CubeDeformation(0.55f)));
+        LOOKS.put(item, this);
+    }
+
+    private static ModelPart bake(CubeListBuilder cubes) {
         MeshDefinition mesh = new MeshDefinition();
         mesh.getRoot().addOrReplaceChild("mask", cubes, PartPose.ZERO);
-        mask = LayerDefinition.create(mesh, 64, 64).bakeRoot().getChild("mask");
+        return LayerDefinition.create(mesh, 64, 64).bakeRoot().getChild("mask");
     }
 
     private static ResourceLocation texture(Item item) {
@@ -41,33 +63,44 @@ final class HidingMaskRenderer implements ArmorRenderer {
     }
 
     static void register() {
-        register(Dopplegangling.CLOWN_MASK, clown());
-        register(Dopplegangling.PIG_MASK, pig());
-        register(Dopplegangling.JESTER_MASK, jester());
-        ArmorRenderer.register(new HidingMaskRenderer(Dopplegangling.COMEDY_MASK, Dopplegangling.TRAGEDY_MASK, theatre()), Dopplegangling.COMEDY_MASK);
-        register(Dopplegangling.TRAGEDY_MASK, theatre());
+        register(Dopplegangling.CLOWN_MASK, Dopplegangling.CLOWN_MASK, clown(), STRAP, List.of(
+                new Wet(Compat.id("textures/entity/clown_mask_damp.png"), bake(drips(1, 1))),
+                new Wet(Compat.id("textures/entity/clown_mask_soaked.png"), bake(drips(1, 3, 2, 1, 5, 1, 6, 2)))));
+        register(Dopplegangling.PIG_MASK, Dopplegangling.PIG_MASK, pig(), STRAP, List.of());
+        register(Dopplegangling.JESTER_MASK, Dopplegangling.JESTER_MASK, jester(), JESTER_STRAP, List.of(
+                new Wet(Compat.id("textures/entity/jester_mask_damp.png"), bake(drips(6, 1))),
+                new Wet(Compat.id("textures/entity/jester_mask_soaked.png"), bake(drips(1, 2, 3, 1, 4, 2, 6, 3, 7, 1)))));
+        register(Dopplegangling.COMEDY_MASK, Dopplegangling.TRAGEDY_MASK, theatre(), STRAP, List.of());
+        register(Dopplegangling.TRAGEDY_MASK, Dopplegangling.TRAGEDY_MASK, theatre(), STRAP, List.of());
     }
 
-    private static void register(Item item, CubeListBuilder cubes) {
-        ArmorRenderer.register(new HidingMaskRenderer(item, item, cubes), item);
+    private static void register(Item item, Item mourningLook, CubeListBuilder cubes, int strapV, List<Wet> wet) {
+        ArmorRenderer.register(new HidingMaskRenderer(item, mourningLook, cubes, strapV, wet), item);
     }
 
-    /** La tabla de la cara y la cinta que la sujeta. */
-    private static CubeListBuilder face(int strap) {
-        return CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4, -8, -5.5f, 8, 8, 1, new CubeDeformation(0.4f))
-                .texOffs(0, strap).addBox(-4, -5, -4, 8, 1, 8, new CubeDeformation(0.55f));
+    /** La tabla de la cara. */
+    private static CubeListBuilder face() {
+        return CubeListBuilder.create().texOffs(0, 0).addBox(-4, -8, -5.5f, 8, 8, 1, new CubeDeformation(0.4f));
+    }
+
+    /** Chorros de pintura que cuelgan de la barbilla: pares de columna y largo. */
+    static CubeListBuilder drips(int... columns) {
+        CubeListBuilder cubes = CubeListBuilder.create();
+        for (int i = 0; i < columns.length; i += 2) {
+            cubes.texOffs(i / 2 * 5, 52).addBox(-4.35f + 1.1f * columns[i], 0.35f, -5.5f, 1, columns[i + 1], 1, new CubeDeformation(-0.06f));
+        }
+        return cubes;
     }
 
     static CubeListBuilder clown() {
-        return face(32)
+        return face()
                 .texOffs(20, 0).addBox(-1, -4.6f, -7, 2, 2, 2)
                 .texOffs(0, 12).addBox(-6, -10, -4.4f, 3, 3, 3)
                 .texOffs(14, 12).addBox(3, -10, -4.4f, 3, 3, 3);
     }
 
     static CubeListBuilder pig() {
-        return face(32)
+        return face()
                 .texOffs(20, 0).addBox(-2, -3.9f, -7.4f, 4, 3, 2)
                 .texOffs(0, 12).addBox(-5.6f, -9.8f, -6.1f, 3, 3, 2)
                 .texOffs(14, 12).addBox(2.6f, -9.8f, -6.1f, 3, 3, 2);
@@ -75,7 +108,7 @@ final class HidingMaskRenderer implements ArmorRenderer {
 
     static CubeListBuilder jester() {
         CubeDeformation thinner = new CubeDeformation(-0.05f);
-        return face(40)
+        return face()
                 .texOffs(20, 0).addBox(-1, -4.6f, -6.5f, 2, 2, 1)
                 .texOffs(0, 12).addBox(-4.4f, -11, -5.2f, 4, 3, 3)
                 .texOffs(0, 19).addBox(-7.4f, -9.9f, -5.2f, 3, 4, 3, thinner)
@@ -86,7 +119,7 @@ final class HidingMaskRenderer implements ArmorRenderer {
     }
 
     static CubeListBuilder theatre() {
-        return face(32).texOffs(20, 0).addBox(-1, -5, -6.7f, 2, 2, 1);
+        return face().texOffs(20, 0).addBox(-1, -5, -6.7f, 2, 2, 1);
     }
 
     @Override
@@ -103,7 +136,25 @@ final class HidingMaskRenderer implements ArmorRenderer {
             pose.translate(0, 1, 0);
         }
         model.head.translateAndRotate(pose);
-        mask.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(Compat.isMourning(stack) ? mourning : texture)), light, OverlayTexture.NO_OVERLAY);
+        int stage = wet.isEmpty() ? Wetness.DRY : Wetness.stage(entity);
+        VertexConsumer vertices = buffers.getBuffer(RenderType.entityCutoutNoCull(stage == Wetness.DRY ? look(stack) : wet.get(stage - 1).texture));
+        mask.render(pose, vertices, light, OverlayTexture.NO_OVERLAY);
+        strap.render(pose, vertices, light, OverlayTexture.NO_OVERLAY);
+        if (stage != Wetness.DRY) {
+            wet.get(stage - 1).drips.render(pose, vertices, light, OverlayTexture.NO_OVERLAY);
+        }
         pose.popPose();
+    }
+
+    private ResourceLocation look(ItemStack stack) {
+        return Compat.isMourning(stack) ? mourning : texture;
+    }
+
+    /** La careta en un marco: sin la cinta y siempre seca. */
+    static void renderHung(ItemStack stack, PoseStack pose, MultiBufferSource buffers, int light) {
+        HidingMaskRenderer renderer = LOOKS.get(stack.getItem());
+        if (renderer != null) {
+            renderer.mask.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(renderer.look(stack))), light, OverlayTexture.NO_OVERLAY);
+        }
     }
 }

@@ -4,6 +4,8 @@ import io.github.hcuadrado428.dopplegangling.compat.Compat;
 import io.github.hcuadrado428.dopplegangling.core.Rules;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -14,6 +16,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -39,6 +42,13 @@ public final class Shearing {
         item.setTarget(cutter.getUUID());
         item.setNoPickUpDelay();
         cutter.level().addFreshEntity(item);
+    }
+
+    /** Los pelitos que caen de la nuca. El cliente los tiñe. */
+    private static void scatter(ServerPlayer target, ItemStack hair) {
+        Vec3 front = Vec3.directionFromRotation(0, target.getYHeadRot());
+        target.serverLevel().sendParticles(new ItemParticleOption(ParticleTypes.ITEM, hair),
+                target.getX() - front.x * 0.3, target.getEyeY() - 0.05, target.getZ() - front.z * 0.3, 16, 0.12, 0.1, 0.12, 0.03);
     }
 
     private static Owner ownerOf(ServerPlayer player) {
@@ -74,7 +84,11 @@ public final class Shearing {
         }
         LAST_CUT.put(target.getUUID(), now);
         // Siempre el pelo real: cortárselo a un impostor lo desenmascara.
-        drop(cutter, HairItem.of(ownerOf(target)));
+        ItemStack hair = HairItem.of(ownerOf(target));
+        // El mismo número de día que enseña F3.
+        Compat.setDay(hair, (int) (cutter.level().getDayTime() / 24000));
+        scatter(target, hair);
+        drop(cutter, hair);
         target.level().playSound(null, target.getX(), target.getY() + 1.5, target.getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1, 1.2f);
         Awards.cutHair(cutter, target);
         if (!cutter.getAbilities().instabuild) {

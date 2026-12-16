@@ -11,12 +11,13 @@ import java.util.UUID;
  * @param model      su modelo de Customizable Player Models, o {@code null}
  * @param distortion de 0 a 3, o {@link #END} si el disfraz ha terminado
  * @param fresh      si acaba de transformarse y hay que enseñar el cambio
+ * @param ending     ticks que le quedan a un disfraz que está a punto de terminar, o 0
  */
-public record SyncMessage(UUID player, Owner owner, byte[] model, boolean tab, float distortion, boolean fresh) {
+public record SyncMessage(UUID player, Owner owner, byte[] model, boolean tab, float distortion, boolean fresh, int ending) {
     public static final float END = -1;
 
     public SyncMessage(UUID player, Owner owner, byte[] model, boolean tab, float distortion) {
-        this(player, owner, model, tab, distortion, false);
+        this(player, owner, model, tab, distortion, false, 0);
     }
 
     public void write(FriendlyByteBuf buf) {
@@ -32,10 +33,11 @@ public record SyncMessage(UUID player, Owner owner, byte[] model, boolean tab, f
         buf.writeBoolean(tab);
         buf.writeFloat(distortion);
         buf.writeBoolean(fresh);
+        buf.writeVarInt(ending);
     }
 
     public static SyncMessage read(FriendlyByteBuf buf) {
         return new SyncMessage(buf.readUUID(), buf.readBoolean() ? Owner.read(buf) : null,
-                buf.readBoolean() ? buf.readByteArray(ModelStore.MAX_BYTES) : null, buf.readBoolean(), buf.readFloat(), buf.readBoolean());
+                buf.readBoolean() ? buf.readByteArray(ModelStore.MAX_BYTES) : null, buf.readBoolean(), buf.readFloat(), buf.readBoolean(), buf.readVarInt());
     }
 }

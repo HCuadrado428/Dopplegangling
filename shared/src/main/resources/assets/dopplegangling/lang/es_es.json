@@ -57,5 +57,15 @@
   "advancements.dopplegangling.saw_nothing.title": "Yo no he visto nada",
   "advancements.dopplegangling.saw_nothing.description": "Mata a un jugador con una careta puesta",
   "advancements.dopplegangling.duo.title": "El show debe continuar",
-  "advancements.dopplegangling.duo.description": "Vincula una comedia con una tragedia"
+  "advancements.dopplegangling.duo.description": "Vincula una comedia con una tragedia",
+  "block.dopplegangling.trophy_plaque": "Placa de trofeo",
+  "block.dopplegangling.mask_theatre": "Teatrillo",
+  "block.dopplegangling.mask_hook": "Clavo y cordel",
+  "item.dopplegangling.player_hair.day": "Cortado el día %s",
+  "item.dopplegangling.clown_mask.short": "Payaso",
+  "item.dopplegangling.pig_mask.short": "Cerdo",
+  "item.dopplegangling.jester_mask.short": "Bufón",
+  "item.dopplegangling.comedy_mask.short": "Comedia",
+  "item.dopplegangling.tragedy_mask.short": "Tragedia",
+  "item.dopplegangling.mask.short": "?"
 }

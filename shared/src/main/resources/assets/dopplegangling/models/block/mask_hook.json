@@ -1,0 +1,56 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "frame": "dopplegangling:block/mask_hook",
+    "particle": "dopplegangling:block/mask_hook"
+  },
+  "ambientocclusion": false,
+  "elements": [
+    {
+      "from": [7.5, 14.8, 14.0],
+      "to": [8.5, 15.8, 16.0],
+      "faces": {
+        "north": {"uv": [0.5, 0.5, 0.75, 0.75], "texture": "#frame"},
+        "south": {"uv": [1.25, 0.5, 1.5, 0.75], "texture": "#frame"},
+        "east": {"uv": [0.0, 0.5, 0.5, 0.75], "texture": "#frame"},
+        "west": {"uv": [0.75, 0.5, 1.25, 0.75], "texture": "#frame"},
+        "up": {"uv": [0.75, 0.5, 0.5, 0.0], "texture": "#frame"},
+        "down": {"uv": [1.0, 0.0, 0.75, 0.5], "texture": "#frame"}
+      }
+    },
+    {
+      "from": [7.65, 10.45, 14.15],
+      "to": [8.35, 15.15, 14.85],
+      "rotation": {
+        "origin": [8.0, 15.3, 14.5],
+        "axis": "z",
+        "angle": 45
+      },
+      "faces": {
+        "north": {"uv": [2.75, 0.25, 3.0, 1.5], "texture": "#frame"},
+        "south": {"uv": [3.25, 0.25, 3.5, 1.5], "texture": "#frame"},
+        "east": {"uv": [2.5, 0.25, 2.75, 1.5], "texture": "#frame"},
+        "west": {"uv": [3.0, 0.25, 3.25, 1.5], "texture": "#frame"},
+        "up": {"uv": [3.0, 0.25, 2.75, 0.0], "texture": "#frame"},
+        "down": {"uv": [3.25, 0.0, 3.0, 0.25], "texture": "#frame"}
+      }
+    },
+    {
+      "from": [7.65, 10.45, 14.15],
+      "to": [8.35, 15.15, 14.85],
+      "rotation": {
+        "origin": [8.0, 15.3, 14.5],
+        "axis": "z",
+        "angle": -45
+      },
+      "faces": {
+        "north": {"uv": [2.75, 0.25, 3.0, 1.5], "texture": "#frame"},
+        "south": {"uv": [3.25, 0.25, 3.5, 1.5], "texture": "#frame"},
+        "east": {"uv": [2.5, 0.25, 2.75, 1.5], "texture": "#frame"},
+        "west": {"uv": [3.0, 0.25, 3.25, 1.5], "texture": "#frame"},
+        "up": {"uv": [3.0, 0.25, 2.75, 0.0], "texture": "#frame"},
+        "down": {"uv": [3.25, 0.0, 3.0, 0.25], "texture": "#frame"}
+      }
+    }
+  ]
+}

@@ -33,6 +33,8 @@ import java.util.function.Function;
 public final class Disguises {
     private static final int CHECK_EVERY = 4;
     private static final int HEARTBEAT_EVERY = 24;
+    /** Cuándo empieza a notarse que la poción se acaba. */
+    private static final int ENDING_TICKS = 200;
 
     /** El cliente pone aquí su propia consulta al arrancar. */
     public static Function<UUID, Owner> clientLookup = id -> null;
@@ -148,6 +150,7 @@ public final class Disguises {
         state.owner = owner;
         state.distortion = 0;
         state.encounter = false;
+        state.ending = 0;
         if (owner == null) {
             Dopplegangling.LOG.info("{} ya no va disfrazado de {}", realName(player), before.name());
             broadcast(player.server, new SyncMessage(player.getUUID(), null, null, false, SyncMessage.END));
@@ -161,7 +164,7 @@ public final class Disguises {
 
     private static SyncMessage message(ServerPlayer player, boolean fresh) {
         Owner owner = get(player);
-        return new SyncMessage(player.getUUID(), owner, ModelStore.get(player.server, owner.model()), Config.get().changeTabList, state(player).distortion, fresh);
+        return new SyncMessage(player.getUUID(), owner, ModelStore.get(player.server, owner.model()), Config.get().changeTabList, state(player).distortion, fresh, state(player).ending);
     }
 
     private static void broadcast(MinecraftServer server, SyncMessage message) {
@@ -223,16 +226,32 @@ public final class Disguises {
             Awards.grant(player, "role_swap");
         }
         if (MaskItem.worn(player) != null) {
+            state.ending = 0;
             update(player, 0);
             wear(player, original, now);
         } else {
             state.encounter = false;
+            drip(player);
             update(player, distortion(player, original));
             if (Rules.stage(state.distortion) == 3) {
                 Awards.grant(player, "face_to_face");
             }
         }
         heartbeat(player, now);
+    }
+
+    /** En los últimos segundos de la poción la piel gotea. Beber otra lo arregla. */
+    private static void drip(ServerPlayer player) {
+        DisguiseHolder.State state = state(player);
+        int left = Compat.effectTicks(player);
+        boolean before = state.ending > 0, ending = left > 0 && left <= ENDING_TICKS;
+        state.ending = ending ? left : 0;
+        if (ending != before) {
+            broadcast(player.server, new SyncMessage(player.getUUID(), null, null, false, state.distortion, false, state.ending));
+            if (ending) {
+                play(player, SoundEvents.SLIME_SQUISH_SMALL, 0.6f, 0.5f);
+            }
+        }
     }
 
     private static void heartbeat(ServerPlayer player, int now) {
@@ -310,7 +329,7 @@ public final class Disguises {
             return;
         }
         state(player).distortion = distortion;
-        broadcast(player.server, new SyncMessage(player.getUUID(), null, null, false, distortion));
+        broadcast(player.server, new SyncMessage(player.getUUID(), null, null, false, distortion, false, state(player).ending));
         int stage = Rules.stage(distortion);
         if (stage > Rules.stage(before)) {
             switch (stage) {

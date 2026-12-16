@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** Colores del mechón y de la poción. Se calculan una vez por skin. */
-final class HairTints {
+public final class HairTints {
     private static final long CYCLE_MILLIS = 8000;
     private static final long FRAME_MILLIS = 50;
     private static final int[] UNKNOWN = HairColors.unknown();
@@ -40,6 +40,12 @@ final class HairTints {
     static int hair(ItemStack stack, int index) {
         int[] colors = tints(stack).lock;
         return index >= 0 && index < colors.length ? colors[index] : -1;
+    }
+
+    /** Un color cualquiera del mechón, para las partículas. */
+    public static int strand(ItemStack stack, int pick) {
+        int[] colors = tints(stack).lock;
+        return colors[pick % colors.length];
     }
 
     static int potion(ItemStack stack, int index) {

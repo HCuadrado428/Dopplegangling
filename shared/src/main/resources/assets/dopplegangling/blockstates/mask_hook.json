@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dopplegangling:block/mask_hook"
+    },
+    "facing=east": {
+      "model": "dopplegangling:block/mask_hook",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dopplegangling:block/mask_hook",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dopplegangling:block/mask_hook",
+      "y": 270
+    }
+  }
+}

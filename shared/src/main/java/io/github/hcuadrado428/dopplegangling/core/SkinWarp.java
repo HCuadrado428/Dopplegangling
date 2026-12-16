@@ -245,6 +245,43 @@ public final class SkinWarp {
     }
 
     /**
+     * Un disfraz que se acaba: se deshace por los pies, las manos y el borde de la ropa, y asoma la skin de verdad.
+     *
+     * @param progress de 0 (intacto) a 1
+     */
+    public static int[] fray(int[] skin, int[] real, float progress, boolean slim) {
+        int[] out = skin.clone();
+        int seed = 0;
+        for (Box box : boxes(slim)) {
+            seed++;
+            if (box.part == Part.HEAD) {
+                continue;
+            }
+            float depth = progress * (box.part == Part.BODY ? 4 : 8);
+            for (int hat = 0; hat < 2; hat++) {
+                for (Face f : faces(hat == 1 ? box.hatU : box.u, hat == 1 ? box.hatV : box.v, box)) {
+                    if (f.side == TOP) {
+                        continue;
+                    }
+                    for (int x = 0; x < f.w; x++) {
+                        // Las dos capas de la skin se deshacen a la vez.
+                        float line = depth - new Random(seed * 71L + f.side * 29L + x * 6287L).nextInt(4);
+                        for (int y = 0; y < f.h; y++) {
+                            int high = f.side == BOTTOM ? 0 : f.h - 1 - y, i = (f.y + y) * 64 + f.x + x;
+                            if (high < line - 1) {
+                                out[i] = real[i];
+                            } else if (high < line + 1 && out[i] >>> 24 != 0) {
+                                out[i] = blend(darken(out[i], 0.6f), BLOOD, 0.4f);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
      * Una skin que se derrite de arriba abajo y descubre otra.
      *
      * @param progress de 0 (solo {@code from}) a 1 (solo {@code to})

@@ -57,5 +57,15 @@
   "advancements.dopplegangling.saw_nothing.title": "I Saw Nothing",
   "advancements.dopplegangling.saw_nothing.description": "Kill a player while wearing a hiding mask",
   "advancements.dopplegangling.duo.title": "The Show Must Go On",
-  "advancements.dopplegangling.duo.description": "Link a comedy mask with a tragedy mask"
+  "advancements.dopplegangling.duo.description": "Link a comedy mask with a tragedy mask",
+  "block.dopplegangling.trophy_plaque": "Trophy Plaque",
+  "block.dopplegangling.mask_theatre": "Mask Theatre",
+  "block.dopplegangling.mask_hook": "Nail and String",
+  "item.dopplegangling.player_hair.day": "Cut on day %s",
+  "item.dopplegangling.clown_mask.short": "Clown",
+  "item.dopplegangling.pig_mask.short": "Pig",
+  "item.dopplegangling.jester_mask.short": "Jester",
+  "item.dopplegangling.comedy_mask.short": "Comedy",
+  "item.dopplegangling.tragedy_mask.short": "Tragedy",
+  "item.dopplegangling.mask.short": "?"
 }

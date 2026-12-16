@@ -15,11 +15,11 @@ import java.util.UUID;
 
 /** Skins deformadas. Cada una se genera la primera vez que hace falta. */
 public final class MonsterTextures {
-    /** {@code from} solo se usa en los cambios de aspecto. */
+    /** {@code from} es la otra skin, en los cambios de aspecto y en los disfraces que se acaban. */
     private record Key(ResourceLocation skin, ResourceLocation from, boolean slim, int stage, int variant) {
     }
 
-    private static final int MELT = 10, SHED = 11, MELT_FRAMES = 24;
+    private static final int MELT = 10, SHED = 11, ENDING = 12, MELT_FRAMES = 24, ENDING_FRAMES = 12;
 
     private static final Map<Key, ResourceLocation> TEXTURES = new HashMap<>();
     private static SkinWarp.Assets assets;
@@ -40,6 +40,11 @@ public final class MonsterTextures {
         }
         float distortion = ClientDisguises.distortion(player, 1);
         int variant = variant(player, distortion);
+        float ending = variant < 0 ? ClientDisguises.ending(player) : 0;
+        if (ending > 0) {
+            ResourceLocation real = ClientDisguises.realSkin(player);
+            return real == null || SkinPixels.get(real) == null ? skin : texture(new Key(skin, real, slim, ENDING, (int) (ending * ENDING_FRAMES)));
+        }
         return variant < 0 ? skin : texture(new Key(skin, null, slim, Rules.stage(distortion), variant));
     }
 
@@ -85,6 +90,7 @@ public final class MonsterTextures {
         }
         int[] warped = switch (key.stage) {
             case MELT -> SkinWarp.melt(SkinPixels.get(key.from), pixels, (float) key.variant / MELT_FRAMES, key.slim);
+            case ENDING -> SkinWarp.fray(pixels, SkinPixels.get(key.from), (float) key.variant / ENDING_FRAMES, key.slim);
             case SHED -> SkinWarp.shed(pixels, key.slim);
             default -> SkinWarp.warp(pixels, key.stage, key.variant, key.slim, assets);
         };
