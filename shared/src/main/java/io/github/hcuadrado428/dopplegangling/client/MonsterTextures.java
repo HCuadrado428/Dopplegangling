@@ -79,12 +79,11 @@ public final class MonsterTextures {
 
     private static boolean loadAssets() {
         if (assets == null) {
-            int[] sculk = block("sculk"), vein = block("sculk_vein"), crack = block("destroy_stage_7");
-            int[] eyes = SkinPixels.read(vanilla("textures/entity/enderman/enderman_eyes.png"), 8, 8, 8, 8, 64);
-            if (sculk == null || vein == null || crack == null || eyes == null) {
+            int[] sculk = block("sculk"), crack = block("destroy_stage_7");
+            if (sculk == null || crack == null) {
                 return false;
             }
-            assets = new SkinWarp.Assets(sculk, vein, crack, eyes);
+            assets = new SkinWarp.Assets(sculk, crack);
         }
         return true;
     }

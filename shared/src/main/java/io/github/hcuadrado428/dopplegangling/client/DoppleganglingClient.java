@@ -31,7 +31,7 @@ public final class DoppleganglingClient implements ClientModInitializer {
         ColorProviderRegistry.ITEM.register(HairTints::potion, Dopplegangling.POTION);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof PlayerRenderer players) {
-                helper.register(new MouthLayer(players));
+                helper.register(new MonsterLayer(players));
             }
         });
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {

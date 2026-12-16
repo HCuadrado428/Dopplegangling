@@ -15,8 +15,8 @@ Hay que instalarlo en el servidor y en todos los clientes, junto con [Fabric API
 |---|---|
 | Más de 16 bloques | Disfraz perfecto |
 | 16 a 8 | La skin parpadea |
-| 8 a 4 | Venas de sculk y brazos estirados |
-| 4 o menos | Monstruo completo |
+| 8 a 4 | Ojos hundidos, sonrisa con dientes y venas |
+| 4 o menos | La skin se rasga: costillas, columna, garras y la boca abierta |
 
 Convertido en monstruo por la poción, haces un 50 % más de daño al original, y solo a él.
 

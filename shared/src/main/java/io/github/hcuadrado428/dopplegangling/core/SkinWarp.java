@@ -7,8 +7,8 @@ public final class SkinWarp {
     /** Versiones distintas de la fase 1, para que la imagen parpadee. */
     public static final int GLITCHES = 3;
 
-    /** Texturas de 16x16 (ARGB). {@code eyes} es la cara de 8x8 de los ojos del enderman. */
-    public record Assets(int[] sculk, int[] vein, int[] crack, int[] eyes) {
+    /** Texturas de 16x16 (ARGB). */
+    public record Assets(int[] sculk, int[] crack) {
     }
 
     private enum Part {HEAD, BODY, ARM, LEG}
@@ -61,10 +61,7 @@ public final class SkinWarp {
                     if (stage == 1) {
                         glitch(skin, out, face, random, assets);
                     } else {
-                        corrupt(out, box, face, random, stage, assets);
-                    }
-                    if (stage >= 2 && box.part == Part.HEAD && face.side == FRONT) {
-                        eyes(out, face, hat == 1, assets);
+                        tear(out, box, face, random, stage, hat == 1, assets);
                     }
                 }
             }
@@ -87,55 +84,165 @@ public final class SkinWarp {
         }
     }
 
-    private static void corrupt(int[] out, Box box, Face f, Random random, int stage, Assets assets) {
+    /** Lo que hay en un píxel de la skin rasgada. */
+    private static final int SKIN = 0, RIM = 1, FLESH = 2, BONE = 3, VEIN = 4, SHADOW = 5;
+    private static final int BONE_COLOR = 0xFFD8CDB4, BLOOD = 0xFF3A0D14, DARK = 0xFF090A0F;
+
+    /**
+     * Trata la skin como un disfraz que se rompe: la piel pierde color y los desgarros dejan ver lo de debajo.
+     * En la capa exterior los desgarros son agujeros, para que se rompa también la ropa.
+     */
+    private static void tear(int[] out, Box box, Face f, Random random, int stage, boolean hat, Assets assets) {
+        int[][] map = new int[f.h][f.w];
+        switch (box.part) {
+            case HEAD -> head(map, f, stage);
+            case BODY -> body(map, f, random, stage);
+            case ARM -> limb(map, f, box, random, stage == 2 ? 10 : 5, stage, stage == 3);
+            case LEG -> limb(map, f, box, random, stage == 2 ? 12 : 9, stage, false);
+        }
         for (int y = 0; y < f.h; y++) {
-            // Altura dentro del miembro: las caras de arriba y abajo cuentan como sus extremos.
-            int high = f.side == TOP ? 0 : f.side == BOTTOM ? box.h - 1 : y;
             for (int x = 0; x < f.w; x++) {
-                int i = (f.y + y) * 64 + f.x + x;
-                float roll = random.nextFloat();
-                int c = blend(out[i], 0xFF141822, stage == 2 ? 0.12f : 0.25f);
-                int vein = assets.vein[y % 16 * 16 + x % 16], sculk = assets.sculk[y % 16 * 16 + x % 16];
-                if (stage == 2) {
-                    if (box.part != Part.HEAD && roll < 0.8f) {
-                        c = blend(c, vein, 1);
-                    }
-                } else {
-                    float chance = switch (box.part) {
-                        case ARM -> high > 5 ? 1 : 0.15f + high * 0.12f;
-                        case LEG -> high > 8 ? 1 : high * 0.06f;
-                        case BODY -> 0.75f - Math.abs(x - high * 0.6f) * 0.3f;
-                        case HEAD -> {
-                            int side = switch (f.side) {
-                                case LEFT -> 8;
-                                case RIGHT -> 0;
-                                case BACK -> 7 - x;
-                                default -> x;
-                            };
-                            yield side > 4 ? 0.2f + (side - 4) * 0.25f : 0;
-                        }
-                    };
-                    if (box.part == Part.BODY) {
-                        c = blend(c, vein, 1);
-                    }
-                    if (roll < chance) {
-                        c = blend(c, sculk, 1);
-                    }
+                int i = (f.y + y) * 64 + f.x + x, kind = map[y][x];
+                if (hat && (kind == FLESH || kind == BONE)) {
+                    out[i] = 0;
+                    continue;
                 }
-                out[i] = c;
+                int skin = pale(out[i], stage == 2 ? 0.3f : 0.5f);
+                out[i] = switch (kind) {
+                    case RIM -> blend(darken(skin, 0.45f), BLOOD, 0.55f);
+                    case FLESH -> blend(DARK, assets.sculk[y % 16 * 16 + x % 16], 0.5f);
+                    case BONE -> (y + x) % 2 == 0 ? BONE_COLOR : darken(BONE_COLOR, 0.82f);
+                    case VEIN -> blend(skin, 0xFF14222E, 0.62f);
+                    case SHADOW -> darken(skin, 0.55f);
+                    default -> skin;
+                };
             }
         }
     }
 
-    private static void eyes(int[] out, Face f, boolean hat, Assets assets) {
-        for (int y = 0; y < 8; y++) {
-            for (int x = 0; x < 8; x++) {
-                int c = assets.eyes[y * 8 + x], i = (f.y + y) * 64 + f.x + x;
-                if (c >>> 24 > 30 && (!hat || out[i] >>> 24 > 30)) {
-                    out[i] = c | 0xFF000000;
+    private static final String[][] FACES = {
+            // fase 2: cuencas hundidas, lágrimas negras y sonrisa forzada
+            {"........", "...v....", ".ss..ss.", "sFFssFFs", "sFFssFFs", ".v....v.", "rFBFBFBr", ".rrrrrr."},
+            // fase 3: cuencas enormes, frente abierta y mejillas rasgadas
+            {"...r....", "..rFr...", "sssr.sss", "FFFssFFF", "FFFssFFF", "sFFssFFs", "r.v..v.r", "BFr..rFB"}};
+    /** Lado de la cara, con el frente a la izquierda: la sonrisa sigue por la mejilla. */
+    private static final String[][] CHEEKS = {
+            {"........", "........", "........", "s.......", "s.......", "........", "rr......", "........"},
+            {"........", "....r...", "r..rFr..", "Fr..r...", "Fr......", "rrrr....", "FBFBFr..", "BFBFFFr."}};
+
+    private static void head(int[][] map, Face f, int stage) {
+        if (f.side == FRONT || f.side == LEFT || f.side == RIGHT) {
+            String[] rows = (f.side == FRONT ? FACES : CHEEKS)[stage - 2];
+            for (int y = 0; y < f.h; y++) {
+                for (int x = 0; x < f.w; x++) {
+                    map[y][x] = kind(rows[y].charAt(f.side == RIGHT ? f.w - 1 - x : x));
                 }
             }
+        } else if (stage == 3 && f.side == TOP) {
+            for (int[] p : new int[][]{{3, 7}, {3, 6}, {4, 5}, {4, 4}, {5, 3}}) {
+                map[p[1]][p[0]] = p[1] > 4 ? FLESH : RIM;
+            }
+        } else if (stage == 3 && f.side == BACK) {
+            for (int[] p : new int[][]{{3, 5, RIM}, {4, 5, RIM}, {3, 6, FLESH}, {4, 6, FLESH}, {2, 6, RIM}, {5, 6, RIM}, {3, 7, BONE}, {4, 7, BONE}, {2, 7, FLESH}, {5, 7, FLESH}}) {
+                map[p[1]][p[0]] = p[2];
+            }
         }
+    }
+
+    private static int kind(char c) {
+        return switch (c) {
+            case 'r' -> RIM;
+            case 'F' -> FLESH;
+            case 'B' -> BONE;
+            case 'v' -> VEIN;
+            case 's' -> SHADOW;
+            default -> SKIN;
+        };
+    }
+
+    private static final String[] CHEST = {
+            "...rr...", "..rFFr..", ".rFFFFr.", ".BBFFBBr", "rFFBBFFr", "rBBFFBB.", ".FFBBFFr", ".rBFFBr.", "..FFFFr.", "..rFFr..", "...rFr..", "....r..."};
+    private static final String[] SPINE = {
+            "...rr...", "..rBBr..", "..FFFF..", "..rBBFr.", "..FFFFr.", ".rFBBF..", "..FFFF..", "..rBBr..", "..rFFr..", "...BBr..", "...rr...", "........"};
+
+    private static void body(int[][] map, Face f, Random random, int stage) {
+        if (f.side == FRONT || f.side == BACK) {
+            if (stage == 3) {
+                String[] rows = f.side == FRONT ? CHEST : SPINE;
+                for (int y = 0; y < f.h; y++) {
+                    for (int x = 0; x < f.w; x++) {
+                        map[y][x] = kind(rows[y].charAt(x));
+                    }
+                }
+            } else {
+                // Grieta fina por el centro de la que salen venas.
+                int x = 3;
+                for (int y = 1; y < 9; y++) {
+                    map[y][x] = y > 2 && y < 7 ? FLESH : RIM;
+                    x = Math.max(2, Math.min(5, x + (random.nextInt(3) - 1)));
+                }
+                for (int i = 0; i < 5; i++) {
+                    vein(map, random, 3 + i % 2, 2 + i, i % 2 == 0 ? -1 : 1, 1);
+                }
+            }
+        } else if (f.side == LEFT || f.side == RIGHT) {
+            vein(map, random, 1, 2, 1, 1);
+            vein(map, random, 2, 11, -1, -1);
+        }
+    }
+
+    /** Brazos y piernas: la piel cuelga en jirones a partir de {@code from} y las venas suben desde ahí. */
+    private static void limb(int[][] map, Face f, Box box, Random random, int from, int stage, boolean bones) {
+        if (f.side == TOP) {
+            return;
+        }
+        if (f.side == BOTTOM) {
+            for (int[] row : map) {
+                java.util.Arrays.fill(row, from < box.h ? FLESH : SHADOW);
+            }
+            return;
+        }
+        for (int x = 0; x < f.w; x++) {
+            int edge = from + random.nextInt(stage == 3 ? 4 : 2) - (x % 2);
+            for (int y = Math.max(0, edge); y < f.h; y++) {
+                map[y][x] = y == edge ? RIM : FLESH;
+            }
+            if (bones && (f.side == FRONT || f.side == BACK)) {
+                // Los dos huesos del antebrazo.
+                for (int y = edge + 2; y < f.h - 1; y++) {
+                    if (x == 1 || x == f.w - 1) {
+                        map[y][x] = BONE;
+                    }
+                }
+            }
+            if (random.nextFloat() < (stage == 2 ? 0.6f : 0.4f)) {
+                vein(map, random, x, Math.min(f.h, edge) - 1, random.nextBoolean() ? 1 : -1, -1);
+            }
+        }
+    }
+
+    /** Una vena que avanza en vertical y se desvía de vez en cuando. */
+    private static void vein(int[][] map, Random random, int x, int y, int dx, int dy) {
+        for (int left = 4 + random.nextInt(4); left > 0 && y >= 0 && y < map.length && x >= 0 && x < map[0].length; left--) {
+            if (map[y][x] == SKIN) {
+                map[y][x] = VEIN;
+            }
+            if (random.nextFloat() < 0.5f) {
+                x += dx;
+            } else {
+                y += dy;
+            }
+        }
+    }
+
+    private static int darken(int c, float f) {
+        return c & 0xFF000000 | (int) ((c >> 16 & 255) * f) << 16 | (int) ((c >> 8 & 255) * f) << 8 | (int) ((c & 255) * f);
+    }
+
+    /** Quita color y enfría el tono, como piel sin sangre. */
+    private static int pale(int c, float amount) {
+        int gray = ((c >> 16 & 255) * 3 + (c >> 8 & 255) * 6 + (c & 255)) / 10;
+        return blend(c, 0xFF000000 | (int) (gray * 0.92f) << 16 | (int) (gray * 0.97f) << 8 | gray, amount);
     }
 
     /** Mezcla {@code top} sobre {@code base} y conserva la transparencia de {@code base}. */
