@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -30,6 +31,14 @@ public final class Shearing {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST_CUT.clear());
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
                 entity instanceof Player victim ? tryCut(player, victim, hand) : InteractionResult.PASS);
+    }
+
+    /** Sale a los pies de quien corta y solo esa persona puede recogerlo, aunque la víctima esté pegada a ella. */
+    private static void drop(ServerPlayer cutter, ItemStack hair) {
+        ItemEntity item = new ItemEntity(cutter.level(), cutter.getX(), cutter.getY() + 0.5, cutter.getZ(), hair, 0, 0, 0);
+        item.setTarget(cutter.getUUID());
+        item.setNoPickUpDelay();
+        cutter.level().addFreshEntity(item);
     }
 
     private static Owner ownerOf(ServerPlayer player) {
@@ -65,7 +74,7 @@ public final class Shearing {
         }
         LAST_CUT.put(target.getUUID(), now);
         // Siempre el pelo real: cortárselo a un impostor lo desenmascara.
-        target.spawnAtLocation(HairItem.of(ownerOf(target)), 1.4f);
+        drop(cutter, HairItem.of(ownerOf(target)));
         target.level().playSound(null, target.getX(), target.getY() + 1.5, target.getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1, 1.2f);
         if (!cutter.getAbilities().instabuild) {
             Compat.damage(shears, cutter, hand);
