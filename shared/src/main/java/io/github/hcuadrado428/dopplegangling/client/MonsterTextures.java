@@ -15,8 +15,11 @@ import java.util.UUID;
 
 /** Skins deformadas. Cada una se genera la primera vez que hace falta. */
 public final class MonsterTextures {
-    private record Key(ResourceLocation skin, boolean slim, int stage, int variant) {
+    /** {@code from} solo se usa en los cambios de aspecto. */
+    private record Key(ResourceLocation skin, ResourceLocation from, boolean slim, int stage, int variant) {
     }
+
+    private static final int MELT = 10, SHED = 11, MELT_FRAMES = 24;
 
     private static final Map<Key, ResourceLocation> TEXTURES = new HashMap<>();
     private static SkinWarp.Assets assets;
@@ -27,18 +30,31 @@ public final class MonsterTextures {
 
     /** Textura que debe llevar ahora un jugador disfrazado. Si no está deformado, devuelve la misma skin. */
     public static ResourceLocation of(UUID player, ResourceLocation skin, boolean slim) {
+        Melt melt = ClientDisguises.melt(player);
+        if (melt != null) {
+            // Hasta que se descarga la skin nueva se sigue viendo la de antes.
+            if (SkinPixels.get(skin) == null || SkinPixels.get(melt.from) == null) {
+                return melt.from;
+            }
+            return texture(new Key(skin, melt.from, slim, MELT, (int) (melt.progress() * MELT_FRAMES)));
+        }
         float distortion = ClientDisguises.distortion(player, 1);
         int variant = variant(player, distortion);
-        if (variant < 0) {
-            return skin;
-        }
-        int stage = Rules.stage(distortion);
-        Key key = new Key(skin, slim, stage, variant);
+        return variant < 0 ? skin : texture(new Key(skin, null, slim, Rules.stage(distortion), variant));
+    }
+
+    /** La piel vacía de un disfraz terminado. */
+    static ResourceLocation shed(ResourceLocation skin, boolean slim) {
+        return texture(new Key(skin, null, slim, SHED, 0));
+    }
+
+    /** @return la textura pedida, o la skin sin tocar si todavía no se puede generar */
+    private static ResourceLocation texture(Key key) {
         ResourceLocation ready = TEXTURES.get(key);
         if (ready == null) {
             ready = create(key);
             if (ready == null) {
-                return skin;
+                return key.skin;
             }
             TEXTURES.put(key, ready);
         }
@@ -47,7 +63,7 @@ public final class MonsterTextures {
 
     /** Si el disfraz se ve roto en este instante. */
     static boolean isBroken(UUID player) {
-        return variant(player, ClientDisguises.distortion(player, 1)) >= 0;
+        return ClientDisguises.melt(player) != null || variant(player, ClientDisguises.distortion(player, 1)) >= 0;
     }
 
     /** Versión de la textura deformada que toca ahora, o -1 si el disfraz se ve perfecto. */
@@ -67,7 +83,11 @@ public final class MonsterTextures {
         if (pixels == null || !loadAssets()) {
             return null;
         }
-        int[] warped = SkinWarp.warp(pixels, key.stage, key.variant, key.slim, assets);
+        int[] warped = switch (key.stage) {
+            case MELT -> SkinWarp.melt(SkinPixels.get(key.from), pixels, (float) key.variant / MELT_FRAMES, key.slim);
+            case SHED -> SkinWarp.shed(pixels, key.slim);
+            default -> SkinWarp.warp(pixels, key.stage, key.variant, key.slim, assets);
+        };
         NativeImage image = new NativeImage(64, 64, false);
         for (int i = 0; i < warped.length; i++) {
             image.setPixelRGBA(i % 64, i / 64, SkinPixels.swap(warped[i]));

@@ -10,5 +10,6 @@
   "item.dopplegangling.mask": "Player Mask",
   "item.dopplegangling.mask.of": "Mask of %s",
   "item.dopplegangling.mask.points": "Encounters: %s/%s",
-  "message.dopplegangling.mask_cracks": "The mask cracks. %s left"
+  "message.dopplegangling.mask_cracks": "The mask cracks. %s left",
+  "entity.dopplegangling.shed_skin": "Shed Skin"
 }

@@ -2,12 +2,14 @@ package io.github.hcuadrado428.dopplegangling.client;
 
 import io.github.hcuadrado428.dopplegangling.Disguises;
 import io.github.hcuadrado428.dopplegangling.Dopplegangling;
+import io.github.hcuadrado428.dopplegangling.ShedSkin;
 import io.github.hcuadrado428.dopplegangling.compat.ClientCompat;
 import io.github.hcuadrado428.dopplegangling.compat.Compat;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
@@ -29,6 +31,7 @@ public final class DoppleganglingClient implements ClientModInitializer {
         }));
         ColorProviderRegistry.ITEM.register(HairTints::hair, Dopplegangling.HAIR);
         ColorProviderRegistry.ITEM.register(HairTints::potion, Dopplegangling.POTION);
+        EntityRendererRegistry.register(ShedSkin.TYPE, ShedSkinRenderer::new);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof PlayerRenderer players) {
                 helper.register(new MonsterLayer(players));

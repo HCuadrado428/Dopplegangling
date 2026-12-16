@@ -22,6 +22,7 @@ public final class Dopplegangling implements ModInitializer {
         Registry.register(BuiltInRegistries.ITEM, Compat.id("player_hair"), HAIR);
         Registry.register(BuiltInRegistries.ITEM, Compat.id("doppel_potion"), POTION);
         Registry.register(BuiltInRegistries.ITEM, Compat.id("mask"), MASK);
+        Registry.register(BuiltInRegistries.ENTITY_TYPE, Compat.id("shed_skin"), ShedSkin.TYPE);
         Compat.init();
         Shearing.init();
         Disguises.init();

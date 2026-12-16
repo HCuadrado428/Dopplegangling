@@ -10,5 +10,6 @@
   "item.dopplegangling.mask": "Máscara de jugador",
   "item.dopplegangling.mask.of": "Máscara de %s",
   "item.dopplegangling.mask.points": "Encuentros: %s/%s",
-  "message.dopplegangling.mask_cracks": "La máscara se agrieta. Aguanta %s más"
+  "message.dopplegangling.mask_cracks": "La máscara se agrieta. Aguanta %s más",
+  "entity.dopplegangling.shed_skin": "Muda"
 }

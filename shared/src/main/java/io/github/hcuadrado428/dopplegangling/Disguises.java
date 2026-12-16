@@ -122,6 +122,9 @@ public final class Disguises {
             return;
         }
         Owner before = state.owner;
+        if (before != null) {
+            ShedSkin.drop(player, before);
+        }
         state.owner = owner;
         state.distortion = 0;
         state.encounter = false;
@@ -130,14 +133,15 @@ public final class Disguises {
             broadcast(player.server, new SyncMessage(player.getUUID(), null, null, false, SyncMessage.END));
         } else {
             Dopplegangling.LOG.info("{} se ha disfrazado de {}", realName(player), owner.name());
-            broadcast(player.server, message(player));
+            play(player, SoundEvents.SLIME_SQUISH, 1, 0.5f);
+            broadcast(player.server, message(player, true));
         }
         updateTab(player);
     }
 
-    private static SyncMessage message(ServerPlayer player) {
+    private static SyncMessage message(ServerPlayer player, boolean fresh) {
         Owner owner = get(player);
-        return new SyncMessage(player.getUUID(), owner, ModelStore.get(player.server, owner.model()), Config.get().changeTabList, state(player).distortion);
+        return new SyncMessage(player.getUUID(), owner, ModelStore.get(player.server, owner.model()), Config.get().changeTabList, state(player).distortion, fresh);
     }
 
     private static void broadcast(MinecraftServer server, SyncMessage message) {
@@ -154,12 +158,12 @@ public final class Disguises {
     private static void onJoin(ServerPlayer joined, MinecraftServer server) {
         for (ServerPlayer other : server.getPlayerList().getPlayers()) {
             if (other != joined && get(other) != null) {
-                Compat.send(joined, message(other));
+                Compat.send(joined, message(other, false));
             }
         }
         if (get(joined) != null) {
             Dopplegangling.LOG.info("{} entra disfrazado de {}", realName(joined), get(joined).name());
-            broadcast(server, message(joined));
+            broadcast(server, message(joined, false));
         }
     }
 

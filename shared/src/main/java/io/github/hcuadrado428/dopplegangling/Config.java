@@ -22,6 +22,7 @@ public final class Config {
     public double warpDistance = 8;
     public double monsterDistance = 4;
     public float monsterDamageMultiplier = 1.5f;
+    public int shedSkinSeconds = 120;
     public int maskEncounters = 10;
     public double maskEncounterDistance = 8;
     public double maskResetDistance = 16;
@@ -56,6 +57,7 @@ public final class Config {
         potionSeconds = Math.max(1, potionSeconds);
         longPotionSeconds = Math.max(1, longPotionSeconds);
         monsterDamageMultiplier = Math.max(0, monsterDamageMultiplier);
+        shedSkinSeconds = Math.max(0, shedSkinSeconds);
         maskEncounters = Math.max(1, maskEncounters);
         maskEncounterDistance = Math.max(0, maskEncounterDistance);
         maskResetDistance = Math.max(maskEncounterDistance, maskResetDistance);

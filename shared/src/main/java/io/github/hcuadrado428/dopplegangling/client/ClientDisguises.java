@@ -2,6 +2,11 @@ package io.github.hcuadrado428.dopplegangling.client;
 
 import io.github.hcuadrado428.dopplegangling.Owner;
 import io.github.hcuadrado428.dopplegangling.SyncMessage;
+import io.github.hcuadrado428.dopplegangling.compat.ClientCompat;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 import java.util.HashMap;
@@ -17,6 +22,8 @@ public final class ClientDisguises {
         private Owner owner;
         private boolean tab;
         private float target, value, previous;
+        /** El cambio de aspecto en curso, o {@code null}. */
+        private Melt melt;
     }
 
     private ClientDisguises() {
@@ -29,7 +36,9 @@ public final class ClientDisguises {
         }
         Entry entry = ENTRIES.get(message.player());
         if (message.owner() != null) {
+            ResourceLocation before = message.fresh() ? texture(message.player(), entry) : null;
             entry = new Entry();
+            entry.melt = before == null ? null : new Melt(before);
             entry.owner = message.owner();
             entry.tab = message.tab();
             ENTRIES.put(message.player(), entry);
@@ -38,6 +47,25 @@ public final class ClientDisguises {
         if (entry != null) {
             entry.target = message.distortion();
         }
+    }
+
+    /** El aspecto que tiene ahora un jugador, sin deformar. */
+    private static ResourceLocation texture(UUID player, Entry entry) {
+        if (entry != null) {
+            return ClientCompat.skinTexture(entry.owner);
+        }
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        PlayerInfo info = connection == null ? null : connection.getPlayerInfo(player);
+        return info == null ? null : ClientCompat.skinTexture(info);
+    }
+
+    /** @return el cambio de aspecto en curso, o {@code null} si ha terminado */
+    static Melt melt(UUID player) {
+        Entry entry = ENTRIES.get(player);
+        if (entry != null && entry.melt != null && entry.melt.isOver()) {
+            entry.melt = null;
+        }
+        return entry == null ? null : entry.melt;
     }
 
     static void tick() {
@@ -60,6 +88,12 @@ public final class ClientDisguises {
     public static Owner tabOwner(UUID player) {
         Entry entry = ENTRIES.get(player);
         return entry == null || !entry.tab ? null : entry.owner;
+    }
+
+    /** Deformación que se aplica al cuerpo: la del disfraz o la del cambio de aspecto. */
+    public static float bend(UUID player, float partialTick) {
+        Melt melt = melt(player);
+        return Math.max(distortion(player, partialTick), melt == null ? 0 : melt.bend());
     }
 
     public static float distortion(UUID player, float partialTick) {

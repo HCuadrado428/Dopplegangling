@@ -20,7 +20,7 @@ abstract class PlayerModelMixin {
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
     private void dopplegangling$warp(LivingEntity entity, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch, CallbackInfo ci) {
-        float distortion = entity instanceof Player ? ClientDisguises.distortion(entity.getUUID(), Mth.frac(age)) : 0;
+        float distortion = entity instanceof Player ? ClientDisguises.bend(entity.getUUID(), Mth.frac(age)) : 0;
         if (dopplegangling$warped != null) {
             ModelWarp.reset(dopplegangling$warped);
             dopplegangling$warped = null;

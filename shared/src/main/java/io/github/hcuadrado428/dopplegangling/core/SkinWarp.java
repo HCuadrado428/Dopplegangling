@@ -235,6 +235,116 @@ public final class SkinWarp {
         }
     }
 
+    /** Altura en el cuerpo, de 0 (coronilla) a 32 (suelo), donde empieza cada parte. */
+    private static int top(Part part) {
+        return switch (part) {
+            case HEAD -> 0;
+            case BODY, ARM -> 8;
+            case LEG -> 20;
+        };
+    }
+
+    /**
+     * Una skin que se derrite de arriba abajo y descubre otra.
+     *
+     * @param progress de 0 (solo {@code from}) a 1 (solo {@code to})
+     */
+    public static int[] melt(int[] from, int[] to, float progress, boolean slim) {
+        int[] out = to.clone();
+        int seed = 0;
+        for (Box box : boxes(slim)) {
+            seed++;
+            for (int hat = 0; hat < 2; hat++) {
+                for (Face f : faces(hat == 1 ? box.hatU : box.u, hat == 1 ? box.hatV : box.v, box)) {
+                    for (int x = 0; x < f.w; x++) {
+                        // Cada columna gotea a su ritmo.
+                        int drip = new Random(seed * 131L + f.side * 17L + x * 7919L).nextInt(9);
+                        float line = progress * 42 - drip;
+                        for (int y = 0; y < f.h; y++) {
+                            int high = top(box.part) + (f.side == TOP ? 0 : f.side == BOTTOM ? box.h - 1 : y);
+                            int i = (f.y + y) * 64 + f.x + x;
+                            if (high < line - 1.5f) {
+                                continue;
+                            }
+                            // Por debajo de la línea, la piel vieja se escurre: se estira la fila de más arriba.
+                            float near = high - line;
+                            int smear = near < 4 && f.side != TOP && f.side != BOTTOM ? Math.max(0, y - (int) (4 - Math.max(0, near))) : y;
+                            int old = from[(f.y + smear) * 64 + f.x + x];
+                            if (old >>> 24 == 0) {
+                                old = from[i];
+                            }
+                            if (near >= 4) {
+                                out[i] = old;
+                            } else if (old >>> 24 != 0) {
+                                out[i] = blend(darken(old, near < 0 ? 0.35f : 0.6f + near * 0.1f), BLOOD, near < 0 ? 0.75f : 0.45f - near * 0.1f);
+                            } else {
+                                out[i] = old;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    private static final String[] EMPTY_FACE = {
+            "........", "........", "........", ".HH..HH.", ".HH..HH.", ".rr..rr.", "..HHHH..", "..rHHr.."};
+    private static final String[] EMPTY_CHEST = {
+            "...HH...", "..rHHr..", "..rHHr..", "..rHHHr.", ".rHHHHr.", "..HHHHr.", "..rHHHr.", "..rHHr..", "...HHr..", "...rH...", "....r...", "........"};
+
+    /** La piel vacía que deja un disfraz: sin ojos, abierta por el pecho y llena de arrugas. */
+    public static int[] shed(int[] skin, boolean slim) {
+        int[] out = skin.clone();
+        int seed = 0;
+        for (Box box : boxes(slim)) {
+            seed++;
+            for (int hat = 0; hat < 2; hat++) {
+                for (Face f : faces(hat == 1 ? box.hatU : box.u, hat == 1 ? box.hatV : box.v, box)) {
+                    Random random = new Random(seed * 53L + f.side * 11L);
+                    String[] holes = f.side != FRONT ? null : box.part == Part.HEAD ? EMPTY_FACE : box.part == Part.BODY ? EMPTY_CHEST : null;
+                    boolean[][] creases = creases(f, random);
+                    for (int y = 0; y < f.h; y++) {
+                        for (int x = 0; x < f.w; x++) {
+                            int i = (f.y + y) * 64 + f.x + x;
+                            char hole = holes == null ? '.' : holes[y].charAt(x);
+                            if (hole == 'H') {
+                                // En la ropa es un agujero de verdad; en la piel, el hueco oscuro de dentro.
+                                out[i] = hat == 1 ? 0 : y % 3 == 1 ? 0xFF1C0A0E : 0xFF0D0608;
+                                continue;
+                            }
+                            int c = pale(out[i], 0.4f);
+                            if (hole == 'r') {
+                                c = blend(darken(c, 0.5f), BLOOD, 0.5f);
+                            } else if (creases[y][x] && holes != EMPTY_FACE) {
+                                c = darken(c, 0.7f);
+                            } else if (y + 1 < f.h && creases[y + 1][x]) {
+                                c = blend(c, 0xFFFFFFFF, 0.1f);
+                            }
+                            out[i] = c;
+                        }
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Pliegues cortos y torcidos. */
+    private static boolean[][] creases(Face f, Random random) {
+        boolean[][] out = new boolean[f.h][f.w];
+        for (int i = 0; i < f.h / 2; i++) {
+            int x = random.nextInt(f.w), y = random.nextInt(f.h), slope = random.nextInt(3) - 1;
+            for (int left = 2 + random.nextInt(Math.max(1, f.w - 2)); left > 0 && x < f.w && y >= 0 && y < f.h; left--) {
+                out[y][x++] = true;
+                if (random.nextInt(3) == 0) {
+                    y += slope;
+                }
+            }
+        }
+        return out;
+    }
+
     private static int darken(int c, float f) {
         return c & 0xFF000000 | (int) ((c >> 16 & 255) * f) << 16 | (int) ((c >> 8 & 255) * f) << 8 | (int) ((c & 255) * f);
     }

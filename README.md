@@ -22,6 +22,8 @@ Convertido en monstruo por la poción, haces un 50 % más de daño al original, 
 
 Si dos jugadores van disfrazados el uno del otro, ninguno se distorsiona ni gasta su máscara.
 
+Al transformarte, tu skin se derrite durante 2 segundos y descubre la otra. Cuando el disfraz termina, deja en el suelo una muda: la piel vacía de la persona copiada. Se deshace a los 2 minutos o de un golpe.
+
 El disfraz termina con la leche, la muerte o el tiempo. Si le cortas el pelo a un impostor, suelta su pelo **real**.
 
 ## La máscara
@@ -51,6 +53,7 @@ Para copiar los modelos que no van dentro de la skin, CPM tiene que estar tambi�
 | `potionSeconds` / `longPotionSeconds` | `180` / `480` | Duración de las pociones |
 | `flickerDistance` / `warpDistance` / `monsterDistance` | `16` / `8` / `4` | Distancias de cada fase |
 | `monsterDamageMultiplier` | `1.5` | Daño del monstruo contra el original. Con `1` no hay extra |
+| `shedSkinSeconds` | `120` | Cuánto dura la muda. Con `0` no aparece |
 | `maskEncounters` | `10` | Encuentros que aguantan las máscaras nuevas |
 | `maskEncounterDistance` / `maskResetDistance` | `8` / `16` | Dónde empieza un encuentro y dónde termina |
 | `maskExposedSeconds` | `5` | Tiempo como monstruo al romperse |
