@@ -11,6 +11,7 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -159,5 +160,12 @@ public final class Compat {
             profile.getProperties().put("textures", new Property("textures", owner.texture(), owner.signature().isEmpty() ? null : owner.signature()));
         }
         return profile;
+    }
+
+    /** La cabeza de un jugador, como objeto. */
+    public static ItemStack headOf(Owner owner) {
+        ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+        head.getOrCreateTag().put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), profile(owner)));
+        return head;
     }
 }

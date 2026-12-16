@@ -1,6 +1,7 @@
 package io.github.hcuadrado428.dopplegangling.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.hcuadrado428.dopplegangling.client.cpm.CpmWarp;
 import io.github.hcuadrado428.dopplegangling.compat.Compat;
 import io.github.hcuadrado428.dopplegangling.core.Rules;
 import net.minecraft.client.model.PlayerModel;
@@ -63,7 +64,7 @@ final class MonsterLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<A
                        float limbSwing, float limbSwingAmount, float partialTick, float age, float headYaw, float headPitch) {
         float distortion = ClientDisguises.distortion(player.getUUID(), partialTick);
         float open = ModelWarp.mouth(distortion);
-        if (open <= 0 || player.isInvisible()) {
+        if (open <= 0 || player.isInvisible() || CpmWarp.replaces(player.getUUID())) {
             return;
         }
         mouth(pose, buffers, light, player, open);

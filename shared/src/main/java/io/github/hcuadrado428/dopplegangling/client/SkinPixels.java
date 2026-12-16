@@ -64,7 +64,7 @@ public final class SkinPixels {
     }
 
     /** NativeImage guarda ABGR. La operación es su propia inversa. */
-    static int swap(int c) {
+    public static int swap(int c) {
         return c & 0xFF00FF00 | (c & 255) << 16 | c >> 16 & 255;
     }
 }

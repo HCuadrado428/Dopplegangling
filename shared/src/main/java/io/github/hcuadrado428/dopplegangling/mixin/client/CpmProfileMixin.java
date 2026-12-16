@@ -1,7 +1,7 @@
 package io.github.hcuadrado428.dopplegangling.mixin.client;
 
 import com.mojang.authlib.GameProfile;
-import io.github.hcuadrado428.dopplegangling.client.CpmClient;
+import io.github.hcuadrado428.dopplegangling.client.cpm.CpmClient;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;

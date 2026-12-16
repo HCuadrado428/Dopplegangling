@@ -33,6 +33,7 @@ El disfraz termina con la leche, la muerte o el tiempo. Si le cortas el pelo a u
 Un disfraz sin límite de tiempo que no se distorsiona. Se fabrica en la mesa de trabajo, en cualquier orden: **1 pelo + 4 de cuero + 1 fragmento de eco**.
 
 - Se pone en el hueco del casco y los demás no la ven.
+- El icono lleva la cara de la persona copiada, y se agrieta según se gasta.
 - Aguanta **10 encuentros**. Cada vez que el original entra a menos de 8 bloques pierde uno, y no cuenta otro hasta que se aleja a más de 16. Quitársela y volver a ponérsela cerca también cuenta.
 - El último encuentro la rompe: quedas como monstruo durante 5 segundos y después vuelves a tu aspecto.
 - No se puede reparar, y la leche no la quita. Si además has bebido una poción, manda la máscara.
@@ -103,7 +104,15 @@ Las caretas se pueden combinar con la poción, pero no con la máscara de jugado
 
 ## Customizable Player Models
 
-Compatible con [CPM](https://modrinth.com/plugin/custom-player-models), que es opcional. El impostor toma el modelo que llevaba la víctima al cortarle el pelo o, si está conectada, el que lleva ahora. Cuando el original se acerca, el modelo falla y debajo aparece la skin deformada.
+Compatible con [CPM](https://modrinth.com/plugin/custom-player-models), que es opcional y funciona con modelos de cualquier forma.
+
+- El impostor toma el modelo que llevaba la víctima al cortarle el pelo o, si está conectada, el que lleva ahora, con las partes que tenga activadas. Cada uno hace sus propios gestos, y el impostor puede usar los del modelo copiado.
+- Cuando el original se acerca, se deforma **ese modelo**: las piezas se descolocan, se alargan los brazos y la cabeza, y la textura se pudre.
+- Al transformarse, el cuerpo entero se derrite hasta quedar en un charco y de ahí sale el nuevo. En los últimos 10 segundos de la poción se hunde y se pudre poco a poco.
+- Las caretas se ajustan al tamaño de la cabeza del modelo y se separan si tiene hocico.
+- La muda es el modelo vacío, los marcos enseñan su cabeza y el color del pelo sale de su textura.
+
+Los modelos que construyen la cabeza dentro de otra pieza usan el sitio normal para las caretas. Las texturas de más de un millón de píxeles no se pudren.
 
 Para copiar los modelos que no van dentro de la skin, CPM tiene que estar también en el servidor.
 

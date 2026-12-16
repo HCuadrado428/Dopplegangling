@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.hcuadrado428.dopplegangling.Owner;
 import io.github.hcuadrado428.dopplegangling.ShedSkin;
+import io.github.hcuadrado428.dopplegangling.client.cpm.CpmShed;
 import io.github.hcuadrado428.dopplegangling.compat.ClientCompat;
 import io.github.hcuadrado428.dopplegangling.compat.Compat;
 import net.minecraft.client.model.PlayerModel;
@@ -69,7 +70,10 @@ final class ShedSkinRenderer extends EntityRenderer<ShedSkin> {
         ResourceLocation texture = MonsterTextures.shed(ClientCompat.skinTexture(owner), thin);
         pose.pushPose();
         lay(pose, yaw);
-        ClientCompat.render(thin ? slim : wide, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light);
+        PlayerModel<AbstractClientPlayer> body = thin ? slim : wide;
+        if (!CpmShed.render(owner, body, texture, pose, buffers, light)) {
+            ClientCompat.render(body, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light);
+        }
         pose.popPose();
         super.render(skin, yaw, partialTick, pose, buffers, light);
     }

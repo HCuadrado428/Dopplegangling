@@ -2,6 +2,7 @@ package io.github.hcuadrado428.dopplegangling.client;
 
 import io.github.hcuadrado428.dopplegangling.Owner;
 import io.github.hcuadrado428.dopplegangling.SyncMessage;
+import io.github.hcuadrado428.dopplegangling.client.cpm.CpmClient;
 import io.github.hcuadrado428.dopplegangling.compat.ClientCompat;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -42,8 +43,9 @@ public final class ClientDisguises {
         Entry entry = ENTRIES.get(message.player());
         if (message.owner() != null) {
             ResourceLocation before = message.fresh() ? texture(message.player(), entry) : null;
+            Owner previous = entry == null ? null : entry.owner;
             entry = new Entry();
-            entry.melt = before == null ? null : new Melt(before);
+            entry.melt = before == null ? null : new Melt(before, previous);
             entry.owner = message.owner();
             entry.tab = message.tab();
             ENTRIES.put(message.player(), entry);
@@ -75,7 +77,7 @@ public final class ClientDisguises {
     }
 
     /** @return cuánto se ha deshecho ya un disfraz que se acaba, de 0 a 1 */
-    static float ending(UUID player) {
+    public static float ending(UUID player) {
         Entry entry = ENTRIES.get(player);
         return entry == null || entry.end == 0 ? 0 : Mth.clamp(1 - (entry.end - Util.getMillis()) / ENDING_MILLIS, 0.01f, 1);
     }
@@ -96,6 +98,18 @@ public final class ClientDisguises {
     /** Los jugadores disfrazados, en una copia. */
     static Set<UUID> players() {
         return Set.copyOf(ENTRIES.keySet());
+    }
+
+    /** La identidad con la que se ve ahora a un jugador. Al transformarse tarda un momento en ser la nueva. */
+    public static Owner shownOwner(UUID player) {
+        Melt melt = melt(player);
+        return melt != null && melt.showsOld() ? melt.before : owner(player);
+    }
+
+    /** Cuánto se ha derretido un cuerpo entero al transformarse, de 0 a 1. */
+    public static float puddle(UUID player) {
+        Melt melt = melt(player);
+        return melt == null ? 0 : melt.depth();
     }
 
     static void tick() {

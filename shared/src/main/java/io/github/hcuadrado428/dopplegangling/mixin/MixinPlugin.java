@@ -15,7 +15,7 @@ public final class MixinPlugin implements IMixinConfigPlugin {
     public List<String> getMixins() {
         FabricLoader loader = FabricLoader.getInstance();
         boolean cpm = loader.getEnvironmentType() == EnvType.CLIENT && loader.isModLoaded("cpm");
-        return cpm ? List.of("client.CpmProfileMixin") : null;
+        return cpm ? List.of("client.CpmProfileMixin", "client.CpmLoaderMixin", "client.CpmEventMixin", "client.CpmPoseMixin", "client.CpmTextureMixin") : null;
     }
 
     @Override

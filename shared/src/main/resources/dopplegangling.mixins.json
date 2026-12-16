@@ -21,6 +21,7 @@
     "client.HttpTextureMixin",
     "client.PlayerInfoMixin",
     "client.PlayerModelMixin",
+    "client.PlayerRendererMixin",
     "client.RadarEntityMixin",
     "client.RadarLevelMixin"
   ],

@@ -3,6 +3,7 @@ package io.github.hcuadrado428.dopplegangling.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.hcuadrado428.dopplegangling.Dopplegangling;
+import io.github.hcuadrado428.dopplegangling.client.cpm.CpmHead;
 import io.github.hcuadrado428.dopplegangling.compat.Compat;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.minecraft.client.model.HumanoidModel;
@@ -19,6 +20,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -59,7 +61,7 @@ final class HidingMaskRenderer implements ArmorRenderer {
     }
 
     private static ResourceLocation texture(Item item) {
-        return Compat.id("textures/item/" + BuiltInRegistries.ITEM.getKey(item).getPath() + ".png");
+        return Compat.id("textures/entity/" + BuiltInRegistries.ITEM.getKey(item).getPath() + ".png");
     }
 
     static void register() {
@@ -135,7 +137,9 @@ final class HidingMaskRenderer implements ArmorRenderer {
             pose.scale(0.7f, 0.7f, 0.7f);
             pose.translate(0, 1, 0);
         }
-        model.head.translateAndRotate(pose);
+        if (!(entity instanceof Player player) || !CpmHead.place(player, pose)) {
+            model.head.translateAndRotate(pose);
+        }
         int stage = wet.isEmpty() ? Wetness.DRY : Wetness.stage(entity);
         VertexConsumer vertices = buffers.getBuffer(RenderType.entityCutoutNoCull(stage == Wetness.DRY ? look(stack) : wet.get(stage - 1).texture));
         mask.render(pose, vertices, light, OverlayTexture.NO_OVERLAY);

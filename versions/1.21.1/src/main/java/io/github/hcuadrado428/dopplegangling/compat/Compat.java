@@ -27,6 +27,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.component.ResolvableProfile;
 
 /** Todo lo que cambia entre versiones de Minecraft, en su forma de la 1.21.1. */
 public final class Compat {
@@ -166,5 +167,12 @@ public final class Compat {
             profile.getProperties().put("textures", new Property("textures", owner.texture(), owner.signature().isEmpty() ? null : owner.signature()));
         }
         return profile;
+    }
+
+    /** La cabeza de un jugador, como objeto. */
+    public static ItemStack headOf(Owner owner) {
+        ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+        head.set(DataComponents.PROFILE, new ResolvableProfile(profile(owner)));
+        return head;
     }
 }

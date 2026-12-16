@@ -1,6 +1,7 @@
 package io.github.hcuadrado428.dopplegangling.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import io.github.hcuadrado428.dopplegangling.client.cpm.CpmClient;
 import io.github.hcuadrado428.dopplegangling.compat.Compat;
 import io.github.hcuadrado428.dopplegangling.core.Rules;
 import io.github.hcuadrado428.dopplegangling.core.SkinWarp;
@@ -32,9 +33,11 @@ public final class MonsterTextures {
     public static ResourceLocation of(UUID player, ResourceLocation skin, boolean slim) {
         Melt melt = ClientDisguises.melt(player);
         if (melt != null) {
-            // Hasta que se descarga la skin nueva se sigue viendo la de antes.
-            if (SkinPixels.get(skin) == null || SkinPixels.get(melt.from) == null) {
+            if (!melt.isStarted() && !start(player, skin, melt)) {
                 return melt.from;
+            }
+            if (melt.isPuddle()) {
+                return melt.showsOld() ? melt.from : skin;
             }
             return texture(new Key(skin, melt.from, slim, MELT, (int) (melt.progress() * MELT_FRAMES)));
         }
@@ -66,9 +69,27 @@ public final class MonsterTextures {
         return ready;
     }
 
-    /** Si el disfraz se ve roto en este instante. */
-    static boolean isBroken(UUID player) {
-        return ClientDisguises.melt(player) != null || variant(player, ClientDisguises.distortion(player, 1)) >= 0;
+    /** Hasta que se descargan la skin y el modelo nuevos se sigue viendo lo de antes. @return si ya ha empezado el cambio */
+    private static boolean start(UUID player, ResourceLocation skin, Melt melt) {
+        CpmClient.Status after = CpmClient.status(player, ClientDisguises.owner(player));
+        if (after == CpmClient.Status.LOADING) {
+            return false;
+        }
+        boolean puddle = after == CpmClient.Status.READY || CpmClient.status(player, melt.before) == CpmClient.Status.READY;
+        if (!puddle && (SkinPixels.get(skin) == null || SkinPixels.get(melt.from) == null)) {
+            return false;
+        }
+        melt.start(puddle);
+        return true;
+    }
+
+    /** @return una semilla distinta para cada fallo de la imagen, o 0 si ahora se ve bien */
+    public static long glitch(UUID player, float distortion) {
+        return Rules.stage(distortion) == 1 && variant(player, distortion) >= 0 ? slot(player) | 1L << 62 : 0;
+    }
+
+    private static long slot(UUID player) {
+        return Util.getMillis() / 90 + player.hashCode();
     }
 
     /** Versión de la textura deformada que toca ahora, o -1 si el disfraz se ve perfecto. */
@@ -78,8 +99,7 @@ public final class MonsterTextures {
             return stage == 0 ? -1 : 0;
         }
         // Cuanto más cerca está el original, más a menudo falla la imagen.
-        long slot = Util.getMillis() / 90 + player.hashCode();
-        int noise = Math.floorMod((int) (slot * 0x9E3779B1L >>> 16), 100);
+        int noise = Math.floorMod((int) (slot(player) * 0x9E3779B1L >>> 16), 100);
         return noise >= 25 + distortion * 60 ? -1 : noise % SkinWarp.GLITCHES;
     }
 

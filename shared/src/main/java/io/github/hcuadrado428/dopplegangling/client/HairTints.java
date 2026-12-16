@@ -1,6 +1,7 @@
 package io.github.hcuadrado428.dopplegangling.client;
 
 import io.github.hcuadrado428.dopplegangling.Owner;
+import io.github.hcuadrado428.dopplegangling.client.cpm.CpmHead;
 import io.github.hcuadrado428.dopplegangling.compat.ClientCompat;
 import io.github.hcuadrado428.dopplegangling.compat.Compat;
 import io.github.hcuadrado428.dopplegangling.core.HairColors;
@@ -23,6 +24,8 @@ public final class HairTints {
 
     private static final Tints NONE = new Tints(UNKNOWN, UNKNOWN_LIQUID);
     private static final Map<ResourceLocation, Tints> CACHE = new HashMap<>();
+    /** Los de quienes tienen un modelo con su propia cabeza. */
+    private static final Map<Owner, Tints> MODELS = new HashMap<>();
     // El juego pregunta el color cara a cara: se recuerda el último objeto para no releer sus datos cada vez.
     private static ItemStack lastStack;
     private static long lastFrame;
@@ -33,6 +36,7 @@ public final class HairTints {
 
     static void clear() {
         CACHE.clear();
+        MODELS.clear();
         lastStack = null;
         last = NONE;
     }
@@ -65,6 +69,17 @@ public final class HairTints {
     private static Tints find(Owner owner) {
         if (owner == null) {
             return NONE;
+        }
+        Tints modelled = MODELS.get(owner);
+        if (modelled == null) {
+            int[] head = CpmHead.skin(owner);
+            if (head != null) {
+                modelled = new Tints(HairColors.lock(head), HairColors.liquid(head));
+                MODELS.put(owner, modelled);
+            }
+        }
+        if (modelled != null) {
+            return modelled;
         }
         ResourceLocation skin = ClientCompat.skinTexture(owner);
         Tints tints = CACHE.get(skin);

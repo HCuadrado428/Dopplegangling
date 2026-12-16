@@ -6,6 +6,7 @@ import io.github.hcuadrado428.dopplegangling.HidingMaskItem;
 import io.github.hcuadrado428.dopplegangling.MaskFrameBlock;
 import io.github.hcuadrado428.dopplegangling.MaskFrameEntity;
 import io.github.hcuadrado428.dopplegangling.Owner;
+import io.github.hcuadrado428.dopplegangling.client.cpm.CpmClient;
 import io.github.hcuadrado428.dopplegangling.compat.ClientCompat;
 import io.github.hcuadrado428.dopplegangling.compat.Compat;
 import net.minecraft.client.Minecraft;
@@ -24,8 +25,12 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /** La máscara colgada y, si el marco tiene chapa, su nombre. El marco es un modelo de bloque normal. */
 final class MaskFrameRenderer implements BlockEntityRenderer<MaskFrameEntity> {
@@ -34,11 +39,14 @@ final class MaskFrameRenderer implements BlockEntityRenderer<MaskFrameEntity> {
     private static final float LEAN = 6.5f;
     private static final float CENTER_Y = 4, CENTER_Z = 4.2f;
     private static final float PLATE_WIDTH = 7.2f / 16, PLATE_Y = 5.8f / 16, PLATE_Z = 6.45f / 16, TEXT_SCALE = 0.011f;
+    /** Cuánto sale una cabeza entera respecto a una careta, en píxeles. */
+    private static final float HEAD_OUT = -5;
     private static final double READ_DISTANCE = 8;
     private static final int INK = 0xFF3A2A10;
 
     private final Font font;
     private final ModelPart face = face();
+    private final Map<Owner, ItemStack> heads = new HashMap<>();
 
     MaskFrameRenderer(BlockEntityRendererProvider.Context context) {
         font = context.getFont();
@@ -85,11 +93,22 @@ final class MaskFrameRenderer implements BlockEntityRenderer<MaskFrameEntity> {
             HidingMaskRenderer.renderHung(mask, pose, buffers, light);
         } else {
             Owner owner = Compat.getOwner(mask);
-            if (owner != null) {
+            if (owner != null && CpmClient.hasModel(owner)) {
+                head(owner, pose, buffers, light, frame);
+            } else if (owner != null) {
                 face.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(ClientCompat.skinTexture(owner))), light, OverlayTexture.NO_OVERLAY);
             }
         }
         pose.popPose();
+    }
+
+    /** Si la persona tiene un modelo, cuelga su cabeza entera: el juego y CPM ya saben dibujarla como objeto. */
+    private void head(Owner owner, PoseStack pose, MultiBufferSource buffers, int light, MaskFrameEntity frame) {
+        pose.translate(0, 0, HEAD_OUT / 16);
+        pose.mulPose(Axis.XP.rotationDegrees(180));
+        pose.translate(0, 0.5f, 0);
+        Minecraft.getInstance().getItemRenderer().renderStatic(heads.computeIfAbsent(owner, Compat::headOf), ItemDisplayContext.NONE, light,
+                OverlayTexture.NO_OVERLAY, pose, buffers, frame.getLevel(), 0);
     }
 
     /** El nombre que le hayan puesto en el yunque, el de la persona copiada o el de la careta. */
