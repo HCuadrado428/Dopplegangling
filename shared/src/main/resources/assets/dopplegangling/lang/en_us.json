@@ -11,5 +11,11 @@
   "item.dopplegangling.mask.of": "Mask of %s",
   "item.dopplegangling.mask.points": "Encounters: %s/%s",
   "message.dopplegangling.mask_cracks": "The mask cracks. %s left",
-  "entity.dopplegangling.shed_skin": "Shed Skin"
+  "entity.dopplegangling.shed_skin": "Shed Skin",
+  "item.dopplegangling.clown_mask": "Clown Mask",
+  "item.dopplegangling.pig_mask": "Pig Mask",
+  "item.dopplegangling.jester_mask": "Jester Mask",
+  "item.dopplegangling.comedy_mask": "Comedy Mask",
+  "item.dopplegangling.tragedy_mask": "Tragedy Mask",
+  "item.dopplegangling.hiding_mask.info": "Hides your name, your steps and you from minimaps"
 }

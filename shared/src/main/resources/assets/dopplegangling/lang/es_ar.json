@@ -11,5 +11,11 @@
   "item.dopplegangling.mask.of": "Máscara de %s",
   "item.dopplegangling.mask.points": "Encuentros: %s/%s",
   "message.dopplegangling.mask_cracks": "La máscara se agrieta. Aguanta %s más",
-  "entity.dopplegangling.shed_skin": "Muda"
+  "entity.dopplegangling.shed_skin": "Muda",
+  "item.dopplegangling.clown_mask": "Careta de payaso",
+  "item.dopplegangling.pig_mask": "Careta de cerdo",
+  "item.dopplegangling.jester_mask": "Careta de bufón",
+  "item.dopplegangling.comedy_mask": "Careta de la comedia",
+  "item.dopplegangling.tragedy_mask": "Careta de la tragedia",
+  "item.dopplegangling.hiding_mask.info": "Oculta tu nombre, tus pasos y a ti en los minimapas"
 }

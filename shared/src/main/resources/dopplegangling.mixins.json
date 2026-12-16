@@ -6,6 +6,7 @@
   "mixins": [
     "BrewingStandBlockEntityMixin",
     "ChatMixin",
+    "EntityMixin",
     "PlayerMixin",
     "PotionBrewingMixin",
     "PotionSlotMixin",
@@ -14,9 +15,12 @@
   "client": [
     "client.AbstractClientPlayerMixin",
     "client.CustomHeadLayerMixin",
+    "client.HiddenNameMixin",
     "client.HttpTextureMixin",
     "client.PlayerInfoMixin",
-    "client.PlayerModelMixin"
+    "client.PlayerModelMixin",
+    "client.RadarEntityMixin",
+    "client.RadarLevelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

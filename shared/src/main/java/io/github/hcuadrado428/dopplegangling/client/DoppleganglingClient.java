@@ -31,6 +31,7 @@ public final class DoppleganglingClient implements ClientModInitializer {
         }));
         ColorProviderRegistry.ITEM.register(HairTints::hair, Dopplegangling.HAIR);
         ColorProviderRegistry.ITEM.register(HairTints::potion, Dopplegangling.POTION);
+        HidingMaskRenderer.register();
         EntityRendererRegistry.register(ShedSkin.TYPE, ShedSkinRenderer::new);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof PlayerRenderer players) {

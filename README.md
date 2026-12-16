@@ -35,6 +35,26 @@ Un disfraz sin límite de tiempo que no se distorsiona. Se fabrica en la mesa de
 - El último encuentro la rompe: quedas como monstruo durante 5 segundos y después vuelves a tu aspecto.
 - No se puede reparar, y la leche no la quita. Si además has bebido una poción, manda la máscara.
 
+## Las caretas
+
+Cinco caretas para esconderse, no para suplantar a nadie. Se ponen en el hueco del casco, los demás las ven y no protegen ni se gastan. Todas hacen lo mismo:
+
+- Tu nombre no aparece sobre tu cabeza.
+- Los demás no te ven en Xaero's Minimap, Xaero's World Map, JourneyMap ni VoxelMap.
+- Tus pasos solo se oyen a 4 bloques o menos.
+
+Se fabrican en la mesa de trabajo, en cualquier orden, con **1 de tablones + 1 de cuero** y además:
+
+| Careta | Ingredientes |
+|---|---|
+| Payaso | Lana roja y tinte azul |
+| Cerdo | Tinte rosa y chuleta de cerdo cruda |
+| Bufón | Lana roja, lana amarilla y pepita de oro |
+| Comedia | Tinte amarillo y tinte rojo |
+| Tragedia | Tinte blanco y tinte azul |
+
+Se pueden combinar con la poción, pero no con la máscara de jugador, porque van en el mismo hueco.
+
 ## Customizable Player Models
 
 Compatible con [CPM](https://modrinth.com/plugin/custom-player-models), que es opcional. El impostor toma el modelo que llevaba la víctima al cortarle el pelo o, si está conectada, el que lleva ahora. Cuando el original se acerca, el modelo falla y debajo aparece la skin deformada.
@@ -57,6 +77,7 @@ Para copiar los modelos que no van dentro de la skin, CPM tiene que estar tambi�
 | `maskEncounters` | `10` | Encuentros que aguantan las máscaras nuevas |
 | `maskEncounterDistance` / `maskResetDistance` | `8` / `16` | Dónde empieza un encuentro y dónde termina |
 | `maskExposedSeconds` | `5` | Tiempo como monstruo al romperse |
+| `hidingMaskStepDistance` | `4` | Hasta dónde se oyen los pasos de quien lleva una careta |
 | `changeChatName` | `true` | El chat muestra el nombre falso |
 | `changeTabList` | `true` | La lista de jugadores muestra el nombre y la cara falsos |
 

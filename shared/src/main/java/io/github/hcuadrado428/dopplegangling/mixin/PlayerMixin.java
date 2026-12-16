@@ -2,9 +2,11 @@ package io.github.hcuadrado428.dopplegangling.mixin;
 
 import io.github.hcuadrado428.dopplegangling.DisguiseHolder;
 import io.github.hcuadrado428.dopplegangling.Disguises;
+import io.github.hcuadrado428.dopplegangling.HidingMaskItem;
 import io.github.hcuadrado428.dopplegangling.Owner;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -43,6 +45,13 @@ abstract class PlayerMixin implements DisguiseHolder {
     @ModifyVariable(method = "hurt", at = @At("HEAD"), argsOnly = true)
     private float dopplegangling$monsterDamage(float amount, DamageSource source) {
         return Disguises.damage((Player) (Object) this, source.getEntity(), amount);
+    }
+
+    @Inject(method = "playSound", at = @At("HEAD"), cancellable = true)
+    private void dopplegangling$muffleStep(SoundEvent sound, float volume, float pitch, CallbackInfo ci) {
+        if (HidingMaskItem.muffle((Player) (Object) this, sound, volume, pitch)) {
+            ci.cancel();
+        }
     }
 
     @Inject(method = "getDisplayName", at = @At("HEAD"), cancellable = true)
