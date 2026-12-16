@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:shears"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.root.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.root.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false,
+    "background": "minecraft:textures/block/red_wool.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

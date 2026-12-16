@@ -50,6 +50,9 @@ public final class ShedSkin extends OwnedEntity {
     public boolean hurt(DamageSource source, float amount) {
         if (!level().isClientSide && !isRemoved()) {
             playSound(SoundEvents.WOOL_BREAK, 1, 0.6f);
+            if (source.getEntity() instanceof ServerPlayer player) {
+                Awards.grant(player, "shed_skin");
+            }
             discard();
         }
         return true;

@@ -5,6 +5,9 @@ import io.github.hcuadrado428.dopplegangling.Disguises;
 import io.github.hcuadrado428.dopplegangling.HidingMaskItem;
 import io.github.hcuadrado428.dopplegangling.Owner;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -22,6 +25,8 @@ abstract class PlayerMixin implements DisguiseHolder {
     @Unique
     private static final String DOPPLEGANGLING_TAG = "DoppelgangerOwner";
     @Unique
+    private static final String DOPPLEGANGLING_CUSTOMERS = "DoppelgangerCustomers";
+    @Unique
     private final State dopplegangling$state = new State();
 
     @Override
@@ -35,11 +40,17 @@ abstract class PlayerMixin implements DisguiseHolder {
         if (potion != null) {
             tag.put(DOPPLEGANGLING_TAG, potion.save());
         }
+        ListTag customers = new ListTag();
+        dopplegangling$state.customers().forEach(id -> customers.add(NbtUtils.createUUID(id)));
+        tag.put(DOPPLEGANGLING_CUSTOMERS, customers);
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void dopplegangling$load(CompoundTag tag, CallbackInfo ci) {
         Disguises.load((Player) (Object) this, tag.contains(DOPPLEGANGLING_TAG) ? Owner.load(tag.getCompound(DOPPLEGANGLING_TAG)) : null);
+        for (Tag id : tag.getList(DOPPLEGANGLING_CUSTOMERS, Tag.TAG_INT_ARRAY)) {
+            dopplegangling$state.customers().add(NbtUtils.loadUUID(id));
+        }
     }
 
     @ModifyVariable(method = "hurt", at = @At("HEAD"), argsOnly = true)

@@ -7,6 +7,7 @@ import io.github.hcuadrado428.dopplegangling.Owner;
 import io.github.hcuadrado428.dopplegangling.SyncMessage;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -94,6 +95,25 @@ public final class Compat {
     public static int getMaxPoints(ItemStack stack) {
         CompoundTag tag = stack.getTag();
         return tag == null ? 0 : tag.getInt("Max");
+    }
+
+    /** Marca una careta de teatro cuya pareja ha muerto, y cambia su aspecto en el inventario. */
+    public static void setMourning(ItemStack stack, boolean mourning) {
+        CompoundTag tag = stack.getOrCreateTag();
+        tag.putBoolean("Mourning", mourning);
+        tag.putInt("CustomModelData", mourning ? 1 : 0);
+    }
+
+    public static boolean isMourning(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return tag != null && tag.getBoolean("Mourning");
+    }
+
+    public static void award(ServerPlayer player, String name, String criterion) {
+        Advancement advancement = player.server.getAdvancements().getAdvancement(id(name));
+        if (advancement != null) {
+            player.getAdvancements().award(advancement, criterion);
+        }
     }
 
     public static boolean isAwkwardPotion(ItemStack stack) {

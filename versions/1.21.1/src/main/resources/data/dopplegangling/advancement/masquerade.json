@@ -1,0 +1,33 @@
+{
+  "parent": "dopplegangling:root",
+  "display": {
+    "icon": {
+      "id": "dopplegangling:jester_mask"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.masquerade.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.masquerade.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "clown_mask": {
+      "trigger": "minecraft:impossible"
+    },
+    "pig_mask": {
+      "trigger": "minecraft:impossible"
+    },
+    "jester_mask": {
+      "trigger": "minecraft:impossible"
+    },
+    "comedy_mask": {
+      "trigger": "minecraft:impossible"
+    },
+    "tragedy_mask": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

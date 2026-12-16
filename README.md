@@ -53,7 +53,33 @@ Se fabrican en la mesa de trabajo, en cualquier orden, con **1 de tablones + 1 d
 | Comedia | Tinte amarillo y tinte rojo |
 | Tragedia | Tinte blanco y tinte azul |
 
-Se pueden combinar con la poción, pero no con la máscara de jugador, porque van en el mismo hueco.
+Si matas a alguien con una careta puesta, el mensaje de muerte dice que ha sido «Alguien». La consola del servidor sí registra quién.
+
+### El dúo
+
+Una **comedia** y una **tragedia** se pueden vincular: con las caretas puestas y frente a frente, cada uno hace shift + clic derecho al otro con la mano vacía.
+
+- Cada uno ve el nombre de su pareja, oye sus pasos con normalidad y la tiene en el minimapa. Para los demás siguen ocultos.
+- Oye un latido cuando la hieren, más fuerte cuanta menos vida le queda.
+- Si la pareja muere, la comedia se convierte en tragedia y la tragedia llora. Se les pasa al reencontrarse a 3 bloques.
+
+El vínculo se guarda en las caretas, y solo vale si cada uno lleva la suya.
+
+## Arrancar máscaras
+
+Por la espalda, agachado y con la mano vacía, el clic derecho le quita a otro la careta y te la quedas. También funciona con la máscara de jugador, que no se ve: si la llevaba, queda descubierto.
+
+## Mascotas
+
+Los lobos gruñen y los gatos bufan cuando se les acerca alguien disfrazado de su dueño. No atacan.
+
+## Logros
+
+Hay 16, en su propia pestaña, y tres son secretos. Ninguno se anuncia en el chat, porque delataría a quien lo consigue.
+
+## Combinaciones
+
+Las caretas se pueden combinar con la poción, pero no con la máscara de jugador, porque van en el mismo hueco.
 
 ## Customizable Player Models
 
@@ -78,6 +104,8 @@ Para copiar los modelos que no van dentro de la skin, CPM tiene que estar tambi�
 | `maskEncounterDistance` / `maskResetDistance` | `8` / `16` | Dónde empieza un encuentro y dónde termina |
 | `maskExposedSeconds` | `5` | Tiempo como monstruo al romperse |
 | `hidingMaskStepDistance` | `4` | Hasta dónde se oyen los pasos de quien lleva una careta |
+| `maskTearing` | `true` | Permite arrancar máscaras |
+| `petWarnDistance` | `8` | A qué distancia avisan las mascotas. Con `0` no avisan |
 | `changeChatName` | `true` | El chat muestra el nombre falso |
 | `changeTabList` | `true` | La lista de jugadores muestra el nombre y la cara falsos |
 

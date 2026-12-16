@@ -1,0 +1,21 @@
+{
+  "parent": "dopplegangling:masquerade",
+  "display": {
+    "icon": {
+      "item": "dopplegangling:comedy_mask"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.duo.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.duo.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

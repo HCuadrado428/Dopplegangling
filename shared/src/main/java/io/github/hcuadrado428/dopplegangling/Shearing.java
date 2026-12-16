@@ -76,6 +76,7 @@ public final class Shearing {
         // Siempre el pelo real: cortárselo a un impostor lo desenmascara.
         drop(cutter, HairItem.of(ownerOf(target)));
         target.level().playSound(null, target.getX(), target.getY() + 1.5, target.getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1, 1.2f);
+        Awards.cutHair(cutter, target);
         if (!cutter.getAbilities().instabuild) {
             Compat.damage(shears, cutter, hand);
         }

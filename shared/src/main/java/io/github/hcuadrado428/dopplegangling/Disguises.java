@@ -38,6 +38,8 @@ public final class Disguises {
     public static Function<UUID, Owner> clientLookup = id -> null;
     /** Activo mientras se envía un mensaje de chat con el nombre real. */
     private static boolean realNames;
+    /** Quien ha muerto, mientras se escribe su mensaje de muerte. */
+    private static Entity dying;
 
     private Disguises() {
     }
@@ -47,10 +49,15 @@ public final class Disguises {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> onJoin(handler.player, server));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayer player) {
+                if (source.getEntity() instanceof ServerPlayer killer && killer != player) {
+                    onKill(killer, player);
+                }
+                Duo.onDeath(player);
                 stop(player);
             }
         });
         ServerPlayerEvents.COPY_FROM.register((old, fresh, alive) -> {
+            state(fresh).customers.addAll(state(old).customers);
             if (alive) {
                 state(fresh).copy(state(old));
             }
@@ -59,8 +66,21 @@ public final class Disguises {
             Owner owner = get(sender);
             if (owner != null) {
                 Dopplegangling.LOG.info("El mensaje anterior de {} lo ha escrito {}", owner.name(), realName(sender));
+                if (sender.server.getPlayerList().getPlayer(owner.id()) != null) {
+                    Awards.grant(sender, "speak_of_the_devil");
+                }
             }
         });
+    }
+
+    private static void onKill(ServerPlayer killer, ServerPlayer victim) {
+        if (isMonsterFor(killer, victim)) {
+            Awards.grant(killer, "only_one");
+        }
+        if (HidingMaskItem.hides(killer)) {
+            Dopplegangling.LOG.info("A {} lo ha matado {}, que llevaba una careta", realName(victim), realName(killer));
+            Awards.grant(killer, "saw_nothing");
+        }
     }
 
     private static DisguiseHolder.State state(Player player) {
@@ -175,6 +195,8 @@ public final class Disguises {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (player.isAlive()) {
                 tick(player, now);
+                HidingMaskItem.tick(player);
+                Duo.tick(player, now);
             }
         }
     }
@@ -196,12 +218,19 @@ public final class Disguises {
             return;
         }
         ServerPlayer original = player.server.getPlayerList().getPlayer(state.owner.id());
+        Pets.tick(player, state.owner, now);
+        if (original != null && swapped(player, original)) {
+            Awards.grant(player, "role_swap");
+        }
         if (MaskItem.worn(player) != null) {
             update(player, 0);
             wear(player, original, now);
         } else {
             state.encounter = false;
             update(player, distortion(player, original));
+            if (Rules.stage(state.distortion) == 3) {
+                Awards.grant(player, "face_to_face");
+            }
         }
         heartbeat(player, now);
     }
@@ -234,6 +263,7 @@ public final class Disguises {
         }
         Dopplegangling.LOG.info("A {} se le ha roto la máscara de {}", realName(player), state.owner.name());
         play(player, SoundEvents.ITEM_BREAK, 1, 0.6f);
+        Awards.grant(player, "show_is_over");
         if (config.maskExposedSeconds > 0) {
             state.exposedUntil = now + config.maskExposedSeconds * 20;
             update(player, 3);
@@ -255,9 +285,14 @@ public final class Disguises {
         if (!(attacker instanceof ServerPlayer player) || !(victim instanceof ServerPlayer)) {
             return amount;
         }
+        return isMonsterFor(player, victim) ? amount * Config.get().monsterDamageMultiplier : amount;
+    }
+
+    /** Si una poción ha convertido al jugador en monstruo y tiene delante al original. */
+    private static boolean isMonsterFor(ServerPlayer player, Player original) {
         DisguiseHolder.State state = state(player);
         boolean monster = state.exposedUntil == 0 && MaskItem.worn(player) == null && state.owner != null && Rules.stage(state.distortion) == 3;
-        return monster && state.owner.id().equals(victim.getUUID()) ? amount * Config.get().monsterDamageMultiplier : amount;
+        return monster && state.owner.id().equals(original.getUUID());
     }
 
     /** Distorsión que le toca a un disfrazado según dónde esté el original ({@code null} si no está conectado). */
@@ -292,6 +327,9 @@ public final class Disguises {
 
     /** Nombre que ven los demás, o {@code null} para dejar el de siempre. */
     public static Component displayName(Player player) {
+        if (dying != null && dying != player && HidingMaskItem.hides(player)) {
+            return Component.translatable("message.dopplegangling.someone");
+        }
         Owner owner = realNames ? null : get(player);
         if (owner == null) {
             return null;
@@ -310,6 +348,14 @@ public final class Disguises {
 
     private static MutableComponent teamName(Owner owner, Scoreboard scoreboard) {
         return PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(owner.name()), Component.literal(owner.name()));
+    }
+
+    public static void beginDeathMessage(Entity dead) {
+        dying = dead.level().isClientSide ? null : dead;
+    }
+
+    public static void endDeathMessage() {
+        dying = null;
     }
 
     public static void beginChat() {

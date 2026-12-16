@@ -1,0 +1,21 @@
+{
+  "parent": "dopplegangling:identity_crisis",
+  "display": {
+    "icon": {
+      "item": "minecraft:rabbit_hide"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.shed_skin.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.shed_skin.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

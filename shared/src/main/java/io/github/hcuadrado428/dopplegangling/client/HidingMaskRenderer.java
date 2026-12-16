@@ -24,25 +24,32 @@ import net.minecraft.world.item.ItemStack;
 /** Dibuja una careta sobre la cara de quien la lleva. */
 final class HidingMaskRenderer implements ArmorRenderer {
     private final ResourceLocation texture;
+    /** La que se ve cuando la pareja de un dúo ha muerto. */
+    private final ResourceLocation mourning;
     private final ModelPart mask;
 
-    private HidingMaskRenderer(Item item, CubeListBuilder cubes) {
-        texture = Compat.id("textures/item/" + BuiltInRegistries.ITEM.getKey(item).getPath() + ".png");
+    private HidingMaskRenderer(Item item, Item mourningLook, CubeListBuilder cubes) {
+        texture = texture(item);
+        mourning = texture(mourningLook);
         MeshDefinition mesh = new MeshDefinition();
         mesh.getRoot().addOrReplaceChild("mask", cubes, PartPose.ZERO);
         mask = LayerDefinition.create(mesh, 64, 64).bakeRoot().getChild("mask");
+    }
+
+    private static ResourceLocation texture(Item item) {
+        return Compat.id("textures/item/" + BuiltInRegistries.ITEM.getKey(item).getPath() + ".png");
     }
 
     static void register() {
         register(Dopplegangling.CLOWN_MASK, clown());
         register(Dopplegangling.PIG_MASK, pig());
         register(Dopplegangling.JESTER_MASK, jester());
-        register(Dopplegangling.COMEDY_MASK, theatre());
+        ArmorRenderer.register(new HidingMaskRenderer(Dopplegangling.COMEDY_MASK, Dopplegangling.TRAGEDY_MASK, theatre()), Dopplegangling.COMEDY_MASK);
         register(Dopplegangling.TRAGEDY_MASK, theatre());
     }
 
     private static void register(Item item, CubeListBuilder cubes) {
-        ArmorRenderer.register(new HidingMaskRenderer(item, cubes), item);
+        ArmorRenderer.register(new HidingMaskRenderer(item, item, cubes), item);
     }
 
     /** La tabla de la cara y la cinta que la sujeta. */
@@ -96,7 +103,7 @@ final class HidingMaskRenderer implements ArmorRenderer {
             pose.translate(0, 1, 0);
         }
         model.head.translateAndRotate(pose);
-        mask.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, OverlayTexture.NO_OVERLAY);
+        mask.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(Compat.isMourning(stack) ? mourning : texture)), light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
     }
 }

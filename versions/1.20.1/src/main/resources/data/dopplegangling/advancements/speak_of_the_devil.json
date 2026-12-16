@@ -1,0 +1,21 @@
+{
+  "parent": "dopplegangling:identity_crisis",
+  "display": {
+    "icon": {
+      "item": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.speak_of_the_devil.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.speak_of_the_devil.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

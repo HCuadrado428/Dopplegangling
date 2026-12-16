@@ -1,0 +1,21 @@
+{
+  "parent": "dopplegangling:root",
+  "display": {
+    "icon": {
+      "id": "dopplegangling:mask"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.second_face.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.second_face.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

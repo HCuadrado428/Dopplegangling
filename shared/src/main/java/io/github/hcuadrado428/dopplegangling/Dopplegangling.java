@@ -50,6 +50,7 @@ public final class Dopplegangling implements ModInitializer {
         });
         Compat.init();
         Shearing.init();
+        Unmasking.init();
         Disguises.init();
     }
 }

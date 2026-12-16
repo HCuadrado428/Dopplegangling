@@ -1,5 +1,9 @@
 package io.github.hcuadrado428.dopplegangling;
 
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
 /** Lo implementa cada jugador mediante un mixin. Solo lo usa el servidor. */
 public interface DisguiseHolder {
     State dopplegangling$state();
@@ -14,6 +18,14 @@ public interface DisguiseHolder {
         boolean encounter;
         /** Tick en el que acaba la exposición tras romperse la máscara, o 0. */
         int exposedUntil;
+        /** A quién ha propuesto formar un dúo, y hasta qué tick vale. */
+        UUID asked;
+        int askedUntil;
+        /** Con quién forma un dúo ahora mismo, o {@code null}, y la vida que le quedaba. */
+        UUID partner;
+        float partnerHealth;
+        /** Los primeros jugadores a los que ha cortado el pelo, para el logro. */
+        final Set<UUID> customers = new HashSet<>();
 
         public Owner owner() {
             return owner;
@@ -21,6 +33,10 @@ public interface DisguiseHolder {
 
         public float distortion() {
             return distortion;
+        }
+
+        public Set<UUID> customers() {
+            return customers;
         }
 
         void copy(State other) {

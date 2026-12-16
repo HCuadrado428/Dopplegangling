@@ -1,0 +1,21 @@
+{
+  "parent": "dopplegangling:second_face",
+  "display": {
+    "icon": {
+      "item": "minecraft:echo_shard"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.show_is_over.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.show_is_over.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

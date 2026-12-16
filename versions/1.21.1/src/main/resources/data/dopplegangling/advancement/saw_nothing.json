@@ -1,0 +1,21 @@
+{
+  "parent": "dopplegangling:masquerade",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.saw_nothing.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.saw_nothing.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

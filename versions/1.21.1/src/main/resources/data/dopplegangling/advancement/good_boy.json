@@ -1,0 +1,22 @@
+{
+  "parent": "dopplegangling:identity_crisis",
+  "display": {
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.good_boy.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.good_boy.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

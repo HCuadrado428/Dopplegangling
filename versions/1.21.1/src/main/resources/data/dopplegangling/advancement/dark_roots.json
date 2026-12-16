@@ -1,0 +1,22 @@
+{
+  "parent": "dopplegangling:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:black_dye"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.dark_roots.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.dark_roots.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

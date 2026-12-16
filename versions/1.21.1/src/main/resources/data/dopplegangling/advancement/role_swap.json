@@ -1,0 +1,21 @@
+{
+  "parent": "dopplegangling:identity_crisis",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.role_swap.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.role_swap.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

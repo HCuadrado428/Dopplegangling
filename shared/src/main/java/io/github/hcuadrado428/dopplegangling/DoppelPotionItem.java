@@ -68,6 +68,7 @@ public final class DoppelPotionItem extends VersionedItem {
             Owner owner = Compat.getOwner(stack);
             if (owner != null) {
                 Disguises.start(player, owner, seconds(stack) * 20);
+                Awards.grant(player, "identity_crisis");
             }
         }
         if (drinker instanceof Player player && !player.getAbilities().instabuild) {

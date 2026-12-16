@@ -28,6 +28,8 @@ public final class Config {
     public double maskResetDistance = 16;
     public int maskExposedSeconds = 5;
     public double hidingMaskStepDistance = 4;
+    public boolean maskTearing = true;
+    public double petWarnDistance = 8;
     public boolean changeChatName = true;
     public boolean changeTabList = true;
 
@@ -64,6 +66,7 @@ public final class Config {
         maskResetDistance = Math.max(maskEncounterDistance, maskResetDistance);
         maskExposedSeconds = Math.max(0, maskExposedSeconds);
         hidingMaskStepDistance = Math.max(0, hidingMaskStepDistance);
+        petWarnDistance = Math.max(0, petWarnDistance);
         monsterDistance = Math.max(0, monsterDistance);
         warpDistance = Math.max(monsterDistance + 0.1, warpDistance);
         flickerDistance = Math.max(warpDistance + 0.1, flickerDistance);

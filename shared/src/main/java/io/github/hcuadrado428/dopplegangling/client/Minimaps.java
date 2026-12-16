@@ -3,6 +3,7 @@ package io.github.hcuadrado428.dopplegangling.client;
 import io.github.hcuadrado428.dopplegangling.HidingMaskItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,9 +21,10 @@ public final class Minimaps {
     private Minimaps() {
     }
 
-    /** Uno mismo se sigue viendo en su mapa. */
+    /** Uno mismo y su pareja de dúo se siguen viendo en el mapa. */
     public static boolean hides(Entity entity) {
-        return HidingMaskItem.hides(entity) && entity != Minecraft.getInstance().player;
+        Player viewer = Minecraft.getInstance().player;
+        return entity != viewer && HidingMaskItem.hides(entity, viewer);
     }
 
     public static boolean hidesAny(List<? extends Entity> players) {

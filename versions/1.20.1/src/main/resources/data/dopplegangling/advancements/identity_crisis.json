@@ -1,0 +1,21 @@
+{
+  "parent": "dopplegangling:root",
+  "display": {
+    "icon": {
+      "item": "dopplegangling:doppel_potion"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.identity_crisis.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.identity_crisis.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

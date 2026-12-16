@@ -1,0 +1,22 @@
+{
+  "parent": "dopplegangling:face_to_face",
+  "display": {
+    "icon": {
+      "item": "minecraft:wither_skeleton_skull"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.only_one.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.only_one.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -6,6 +6,7 @@
   "mixins": [
     "BrewingStandBlockEntityMixin",
     "ChatMixin",
+    "CombatTrackerMixin",
     "EntityMixin",
     "PlayerMixin",
     "PotionBrewingMixin",

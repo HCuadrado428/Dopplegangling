@@ -4,6 +4,7 @@ import io.github.hcuadrado428.dopplegangling.compat.Compat;
 import io.github.hcuadrado428.dopplegangling.compat.VersionedItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -107,6 +108,14 @@ public final class MaskItem extends VersionedItem implements Equipable {
     @Override
     public int getBarColor(ItemStack stack) {
         return Mth.hsvToRgb(Mth.clamp((float) Compat.getPoints(stack) / Math.max(1, Compat.getMaxPoints(stack)), 0, 1) / 3, 1, 1);
+    }
+
+    @Override
+    public void onCraftedBy(ItemStack stack, Level level, Player player) {
+        super.onCraftedBy(stack, level, player);
+        if (player instanceof ServerPlayer crafter) {
+            Awards.grant(crafter, "second_face");
+        }
     }
 
     @Override

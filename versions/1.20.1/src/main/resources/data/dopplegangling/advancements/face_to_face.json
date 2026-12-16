@@ -1,0 +1,21 @@
+{
+  "parent": "dopplegangling:identity_crisis",
+  "display": {
+    "icon": {
+      "item": "minecraft:sculk_shrieker"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.face_to_face.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.face_to_face.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

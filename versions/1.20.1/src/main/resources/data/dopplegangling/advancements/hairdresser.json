@@ -1,0 +1,33 @@
+{
+  "parent": "dopplegangling:root",
+  "display": {
+    "icon": {
+      "item": "dopplegangling:player_hair"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.hairdresser.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.hairdresser.description"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "customer_1": {
+      "trigger": "minecraft:impossible"
+    },
+    "customer_2": {
+      "trigger": "minecraft:impossible"
+    },
+    "customer_3": {
+      "trigger": "minecraft:impossible"
+    },
+    "customer_4": {
+      "trigger": "minecraft:impossible"
+    },
+    "customer_5": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

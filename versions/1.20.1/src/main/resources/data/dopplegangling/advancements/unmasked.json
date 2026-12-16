@@ -1,0 +1,21 @@
+{
+  "parent": "dopplegangling:masquerade",
+  "display": {
+    "icon": {
+      "item": "dopplegangling:clown_mask"
+    },
+    "title": {
+      "translate": "advancements.dopplegangling.unmasked.title"
+    },
+    "description": {
+      "translate": "advancements.dopplegangling.unmasked.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
