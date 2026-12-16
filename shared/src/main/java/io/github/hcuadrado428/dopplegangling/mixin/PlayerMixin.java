@@ -5,11 +5,13 @@ import io.github.hcuadrado428.dopplegangling.Disguises;
 import io.github.hcuadrado428.dopplegangling.Owner;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -36,6 +38,11 @@ abstract class PlayerMixin implements DisguiseHolder {
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void dopplegangling$load(CompoundTag tag, CallbackInfo ci) {
         Disguises.load((Player) (Object) this, tag.contains(DOPPLEGANGLING_TAG) ? Owner.load(tag.getCompound(DOPPLEGANGLING_TAG)) : null);
+    }
+
+    @ModifyVariable(method = "hurt", at = @At("HEAD"), argsOnly = true)
+    private float dopplegangling$monsterDamage(float amount, DamageSource source) {
+        return Disguises.damage((Player) (Object) this, source.getEntity(), amount);
     }
 
     @Inject(method = "getDisplayName", at = @At("HEAD"), cancellable = true)

@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
@@ -236,7 +237,23 @@ public final class Disguises {
     }
 
     private static boolean canMeet(ServerPlayer player, ServerPlayer original) {
-        return original != null && original.level() == player.level() && !original.isSpectator() && original.isAlive();
+        return original != null && original.level() == player.level() && !original.isSpectator() && original.isAlive() && !swapped(player, original);
+    }
+
+    /** Si cada uno va disfrazado del otro. Entonces ninguno reconoce al impostor. */
+    private static boolean swapped(ServerPlayer player, ServerPlayer original) {
+        Owner other = state(original).owner;
+        return other != null && other.id().equals(player.getUUID());
+    }
+
+    /** Daño que hace un jugador, mayor si ataca al original convertido en monstruo por una poción. */
+    public static float damage(Player victim, Entity attacker, float amount) {
+        if (!(attacker instanceof ServerPlayer player) || !(victim instanceof ServerPlayer)) {
+            return amount;
+        }
+        DisguiseHolder.State state = state(player);
+        boolean monster = state.exposedUntil == 0 && MaskItem.worn(player) == null && state.owner != null && Rules.stage(state.distortion) == 3;
+        return monster && state.owner.id().equals(victim.getUUID()) ? amount * Config.get().monsterDamageMultiplier : amount;
     }
 
     /** Distorsión que le toca a un disfrazado según dónde esté el original ({@code null} si no está conectado). */

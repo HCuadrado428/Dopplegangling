@@ -18,6 +18,10 @@ Hay que instalarlo en el servidor y en todos los clientes, junto con [Fabric API
 | 8 a 4 | Venas de sculk y brazos estirados |
 | 4 o menos | Monstruo completo |
 
+Convertido en monstruo por la poción, haces un 50 % más de daño al original, y solo a él.
+
+Si dos jugadores van disfrazados el uno del otro, ninguno se distorsiona ni gasta su máscara.
+
 El disfraz termina con la leche, la muerte o el tiempo. Si le cortas el pelo a un impostor, suelta su pelo **real**.
 
 ## La máscara
@@ -46,6 +50,7 @@ Para copiar los modelos que no van dentro de la skin, CPM tiene que estar tambi�
 | `backAngleDegrees` | `120` | Ancho del cono trasero en el que se puede cortar |
 | `potionSeconds` / `longPotionSeconds` | `180` / `480` | Duración de las pociones |
 | `flickerDistance` / `warpDistance` / `monsterDistance` | `16` / `8` / `4` | Distancias de cada fase |
+| `monsterDamageMultiplier` | `1.5` | Daño del monstruo contra el original. Con `1` no hay extra |
 | `maskEncounters` | `10` | Encuentros que aguantan las máscaras nuevas |
 | `maskEncounterDistance` / `maskResetDistance` | `8` / `16` | Dónde empieza un encuentro y dónde termina |
 | `maskExposedSeconds` | `5` | Tiempo como monstruo al romperse |

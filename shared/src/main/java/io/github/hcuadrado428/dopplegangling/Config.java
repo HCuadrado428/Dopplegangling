@@ -21,6 +21,7 @@ public final class Config {
     public double flickerDistance = 16;
     public double warpDistance = 8;
     public double monsterDistance = 4;
+    public float monsterDamageMultiplier = 1.5f;
     public int maskEncounters = 10;
     public double maskEncounterDistance = 8;
     public double maskResetDistance = 16;
@@ -54,6 +55,7 @@ public final class Config {
         backAngleDegrees = Math.min(360, Math.max(1, backAngleDegrees));
         potionSeconds = Math.max(1, potionSeconds);
         longPotionSeconds = Math.max(1, longPotionSeconds);
+        monsterDamageMultiplier = Math.max(0, monsterDamageMultiplier);
         maskEncounters = Math.max(1, maskEncounters);
         maskEncounterDistance = Math.max(0, maskEncounterDistance);
         maskResetDistance = Math.max(maskEncounterDistance, maskResetDistance);
