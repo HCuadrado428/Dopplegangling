@@ -184,3 +184,7 @@ Con Java 21:
 Los .jar quedan en `versions/1.20.1/build/libs` y `versions/1.21.1/build/libs`.
 
 El código común está en `shared/`. Lo que cambia entre versiones de Minecraft está en `versions/`.
+
+## Licencia
+
+Copyright (c) 2026 DougG865. Todos los derechos reservados (All Rights Reserved). Los detalles están en [LICENSE](LICENSE).
