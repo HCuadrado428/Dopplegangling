@@ -51,7 +51,7 @@
   "advancements.dopplegangling.show_is_over.title": "The Show Is Over",
   "advancements.dopplegangling.show_is_over.description": "Break the mask in its last encounter",
   "advancements.dopplegangling.masquerade.title": "Masquerade",
-  "advancements.dopplegangling.masquerade.description": "Wear all five hiding masks",
+  "advancements.dopplegangling.masquerade.description": "Wear all six hiding masks",
   "advancements.dopplegangling.unmasked.title": "Unmasked!",
   "advancements.dopplegangling.unmasked.description": "Tear off someone's mask",
   "advancements.dopplegangling.saw_nothing.title": "I Saw Nothing",
@@ -67,5 +67,17 @@
   "item.dopplegangling.jester_mask.short": "Jester",
   "item.dopplegangling.comedy_mask.short": "Comedy",
   "item.dopplegangling.tragedy_mask.short": "Tragedy",
-  "item.dopplegangling.mask.short": "?"
+  "item.dopplegangling.mask.short": "?",
+  "item.dopplegangling.hairy_shears": "There is hair stuck to them. Water gets it off",
+  "message.dopplegangling.no_hair": "There is no hair left on it",
+  "item.dopplegangling.hiding_mask.mobs": "Monsters have to get closer to spot you",
+  "item.dopplegangling.diary": "Diary",
+  "diary.dopplegangling.bed": "I sleep at %s, %s, %s.\n\nThe bed is always warm when I get there.",
+  "diary.dopplegangling.no_bed": "I still have no bed.\n\nI spend the nights standing.",
+  "diary.dopplegangling.death": "Day %s\n\n%s.\n\nI saw all of it. I did nothing.",
+  "diary.dopplegangling.count": "Day %s\n\nI counted again today.\n\nMonsters killed: %s\nJumps: %s\n\nOne of those jumps is not mine.",
+  "diary.dopplegangling.follow": "Day %s\n\nI saw them today at %s, %s, %s.\n\nThey have my face. They did not hear me.",
+  "diary.dopplegangling.future": "Day %s\n\n%s never came home.\n\nI closed the door myself.",
+  "item.dopplegangling.comet_mask": "Comet",
+  "item.dopplegangling.comet_mask.short": "Comet"
 }

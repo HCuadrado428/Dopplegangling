@@ -51,6 +51,11 @@ public final class MonsterTextures {
         return variant < 0 ? skin : texture(new Key(skin, null, slim, Rules.stage(distortion), variant));
     }
 
+    /** Una skin en una fase fija, sin parpadeos. */
+    static ResourceLocation warped(ResourceLocation skin, boolean slim, int stage) {
+        return texture(new Key(skin, null, slim, stage, 0));
+    }
+
     /** La piel vacía de un disfraz terminado. */
     static ResourceLocation shed(ResourceLocation skin, boolean slim) {
         return texture(new Key(skin, null, slim, SHED, 0));

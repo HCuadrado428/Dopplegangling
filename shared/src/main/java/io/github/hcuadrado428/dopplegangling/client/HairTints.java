@@ -46,6 +46,11 @@ public final class HairTints {
         return index >= 0 && index < colors.length ? colors[index] : -1;
     }
 
+    /** Los pelos que quedan en unas tijeras. La capa 0 son las propias tijeras. */
+    static int shears(ItemStack stack, int index) {
+        return index == 0 ? -1 : strand(stack, index == 1 ? 3 : 20);
+    }
+
     /** Un color cualquiera del mechón, para las partículas. */
     public static int strand(ItemStack stack, int pick) {
         int[] colors = tints(stack).lock;

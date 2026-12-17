@@ -5,15 +5,20 @@ import com.mojang.authlib.properties.Property;
 import io.github.hcuadrado428.dopplegangling.Dopplegangling;
 import io.github.hcuadrado428.dopplegangling.Owner;
 import io.github.hcuadrado428.dopplegangling.SyncMessage;
+import io.github.hcuadrado428.dopplegangling.VisionMessage;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
@@ -25,9 +30,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 
+import java.util.List;
+
 /** Todo lo que cambia entre versiones de Minecraft, en su forma de la 1.20.1. */
 public final class Compat {
     public static final ResourceLocation CHANNEL = id("sync");
+    public static final ResourceLocation VISIONS = id("vision");
     private static final MobEffect EFFECT = new MobEffect(MobEffectCategory.NEUTRAL, 0x2D1F45) {
     };
 
@@ -48,6 +56,14 @@ public final class Compat {
             FriendlyByteBuf buf = PacketByteBufs.create();
             message.write(buf);
             ServerPlayNetworking.send(player, CHANNEL, buf);
+        }
+    }
+
+    public static void send(ServerPlayer player, VisionMessage message) {
+        if (ServerPlayNetworking.canSend(player, VISIONS)) {
+            FriendlyByteBuf buf = PacketByteBufs.create();
+            message.write(buf);
+            ServerPlayNetworking.send(player, VISIONS, buf);
         }
     }
 
@@ -79,6 +95,15 @@ public final class Compat {
     public static Owner getOwner(ItemStack stack) {
         CompoundTag tag = stack.getTag();
         return tag == null || !tag.contains("Owner") ? null : Owner.load(tag.getCompound("Owner"));
+    }
+
+    public static void clearOwner(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        if (tag != null) {
+            tag.remove("Owner");
+            tag.remove("Extended");
+            stack.setTag(tag.isEmpty() ? null : tag);
+        }
     }
 
     public static boolean isExtended(ItemStack stack) {
@@ -160,6 +185,33 @@ public final class Compat {
             profile.getProperties().put("textures", new Property("textures", owner.texture(), owner.signature().isEmpty() ? null : owner.signature()));
         }
         return profile;
+    }
+
+    public static String textToJson(MinecraftServer server, Component text) {
+        return Component.Serializer.toJson(text);
+    }
+
+    /** @return el texto, o {@code null} si no se puede leer */
+    public static Component textFromJson(MinecraftServer server, String json) {
+        try {
+            return Component.Serializer.fromJson(json);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** @param name el nombre que se ve en lugar del título, que no se puede traducir */
+    public static ItemStack book(String title, String author, Component name, List<Component> pages) {
+        ItemStack stack = new ItemStack(Items.WRITTEN_BOOK);
+        CompoundTag tag = stack.getOrCreateTag();
+        tag.putString("title", title);
+        tag.putString("author", author);
+        tag.putBoolean("resolved", true);
+        ListTag list = new ListTag();
+        pages.forEach(page -> list.add(StringTag.valueOf(Component.Serializer.toJson(page))));
+        tag.put("pages", list);
+        stack.setHoverName(name);
+        return stack;
     }
 
     /** La cabeza de un jugador, como objeto. */

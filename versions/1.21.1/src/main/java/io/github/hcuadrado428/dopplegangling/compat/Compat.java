@@ -5,6 +5,7 @@ import com.mojang.authlib.properties.Property;
 import io.github.hcuadrado428.dopplegangling.Dopplegangling;
 import io.github.hcuadrado428.dopplegangling.Owner;
 import io.github.hcuadrado428.dopplegangling.SyncMessage;
+import io.github.hcuadrado428.dopplegangling.VisionMessage;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.advancements.AdvancementHolder;
@@ -13,8 +14,11 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.Filterable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -28,6 +32,9 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.component.WrittenBookContent;
+
+import java.util.List;
 
 /** Todo lo que cambia entre versiones de Minecraft, en su forma de la 1.21.1. */
 public final class Compat {
@@ -45,11 +52,18 @@ public final class Compat {
         effect = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, id("disguise"), new MobEffect(MobEffectCategory.NEUTRAL, 0x2D1F45) {
         });
         PayloadTypeRegistry.playS2C().register(SyncPayload.TYPE, SyncPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(VisionPayload.TYPE, VisionPayload.CODEC);
     }
 
     public static void send(ServerPlayer player, SyncMessage message) {
         if (ServerPlayNetworking.canSend(player, SyncPayload.TYPE)) {
             ServerPlayNetworking.send(player, new SyncPayload(message));
+        }
+    }
+
+    public static void send(ServerPlayer player, VisionMessage message) {
+        if (ServerPlayNetworking.canSend(player, VisionPayload.TYPE)) {
+            ServerPlayNetworking.send(player, new VisionPayload(message));
         }
     }
 
@@ -86,6 +100,13 @@ public final class Compat {
     public static Owner getOwner(ItemStack stack) {
         CompoundTag tag = tag(stack);
         return tag.contains("Owner") ? Owner.load(tag.getCompound("Owner")) : null;
+    }
+
+    public static void clearOwner(ItemStack stack) {
+        CompoundTag tag = tag(stack);
+        tag.remove("Owner");
+        tag.remove("Extended");
+        CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
     }
 
     public static boolean isExtended(ItemStack stack) {
@@ -167,6 +188,27 @@ public final class Compat {
             profile.getProperties().put("textures", new Property("textures", owner.texture(), owner.signature().isEmpty() ? null : owner.signature()));
         }
         return profile;
+    }
+
+    public static String textToJson(MinecraftServer server, Component text) {
+        return Component.Serializer.toJson(text, server.registryAccess());
+    }
+
+    /** @return el texto, o {@code null} si no se puede leer */
+    public static Component textFromJson(MinecraftServer server, String json) {
+        try {
+            return Component.Serializer.fromJson(json, server.registryAccess());
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** @param name el nombre que se ve en lugar del título, que no se puede traducir */
+    public static ItemStack book(String title, String author, Component name, List<Component> pages) {
+        ItemStack stack = new ItemStack(Items.WRITTEN_BOOK);
+        stack.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title), author, 0, pages.stream().map(Filterable::passThrough).toList(), true));
+        stack.set(DataComponents.CUSTOM_NAME, name);
+        return stack;
     }
 
     /** La cabeza de un jugador, como objeto. */

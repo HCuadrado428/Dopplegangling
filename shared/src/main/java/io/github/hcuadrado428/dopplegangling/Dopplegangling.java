@@ -29,6 +29,7 @@ public final class Dopplegangling implements ModInitializer {
     public static final Item JESTER_MASK = hidingMask();
     public static final Item COMEDY_MASK = hidingMask();
     public static final Item TRAGEDY_MASK = hidingMask();
+    public static final Item COMET_MASK = hidingMask();
 
     public static final Block TROPHY_PLAQUE = frame(2, true);
     public static final Block MASK_THEATRE = frame(2.4f, false);
@@ -59,6 +60,7 @@ public final class Dopplegangling implements ModInitializer {
         Registry.register(BuiltInRegistries.ITEM, Compat.id("jester_mask"), JESTER_MASK);
         Registry.register(BuiltInRegistries.ITEM, Compat.id("comedy_mask"), COMEDY_MASK);
         Registry.register(BuiltInRegistries.ITEM, Compat.id("tragedy_mask"), TRAGEDY_MASK);
+        Registry.register(BuiltInRegistries.ITEM, Compat.id("comet_mask"), COMET_MASK);
         registerFrame("trophy_plaque", TROPHY_PLAQUE);
         registerFrame("mask_theatre", MASK_THEATRE);
         registerFrame("mask_hook", MASK_HOOK);
@@ -70,6 +72,7 @@ public final class Dopplegangling implements ModInitializer {
             tab.accept(JESTER_MASK);
             tab.accept(COMEDY_MASK);
             tab.accept(TRAGEDY_MASK);
+            tab.accept(COMET_MASK);
             tab.accept(TROPHY_PLAQUE);
             tab.accept(MASK_THEATRE);
             tab.accept(MASK_HOOK);
@@ -78,5 +81,7 @@ public final class Dopplegangling implements ModInitializer {
         Shearing.init();
         Unmasking.init();
         Disguises.init();
+        Doubles.init();
+        Haunting.init();
     }
 }

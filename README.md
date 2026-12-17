@@ -18,6 +18,8 @@ Hay que instalarlo en el servidor y en todos los clientes, junto con [Fabric API
 | 8 a 4 | Ojos hundidos, sonrisa con dientes y venas |
 | 4 o menos | La skin se rasga: costillas, columna, garras y la boca abierta |
 
+Tu nombre también se rompe: primero se cambian letras de sitio a ratos, después no hay quien lo lea. Solo pasa sobre tu cabeza, no en el chat ni en la lista de jugadores.
+
 Convertido en monstruo por la poción, haces un 50 % más de daño al original, y solo a él.
 
 Si dos jugadores van disfrazados el uno del otro, ninguno se distorsiona ni gasta su máscara.
@@ -27,6 +29,24 @@ Al transformarte, tu skin se derrite durante 2 segundos y descubre la otra. Cuan
 En los últimos 10 segundos de la poción la piel gotea: se deshacen los pies, las manos y la ropa, y asoma tu skin de verdad. Beber otra lo arregla.
 
 El disfraz termina con la leche, la muerte o el tiempo. Si le cortas el pelo a un impostor, suelta su pelo **real**.
+
+## Pistas
+
+- **Las tijeras** se quedan con pelos del color de la última víctima. Se limpian con clic derecho en un caldero con agua o metiéndote en el agua con ellas en la mano.
+- **La muda** se puede cepillar: mantén clic derecho con un cepillo. La mitad de las veces sale un pelo de quien la llevaba puesta, no de la persona copiada. La muda se deshace.
+
+## Cuando nadie se ha disfrazado
+
+- **El doble.** De noche al aire libre o en una cueva, puedes oír unos pasos y encontrarte a alguien quieto que te mira. Se va si te acercas o dejas de mirarlo. No es un mob, no hace nada y solo lo ves tú. Sale cada media hora de media, y más a menudo cuantas más pociones hayas bebido.
+- **Detrás de ti.** A veces, al ponerte en tercera persona, hay alguien a tu espalda. En primera persona no está.
+- **Al morir.** A veces se queda de pie junto a tus cosas hasta que reapareces.
+- **Un paso de más.** En una cueva, a veces te paras y se oye un paso detrás.
+- **Has entrado en la partida.** Muy de vez en cuando el chat anuncia que has entrado, estando ya dentro. Solo lo lees tú.
+- **La puerta abierta.** Al volver de lejos puedes encontrarte abierta una puerta de madera que cerraste. Solo pasa de día, para que no entren monstruos.
+- **Mudas ajenas.** Muy de vez en cuando hay en una cueva una muda que no ha dejado nadie. Dura 20 minutos, y si la cepillas puede salir un pelo de la persona que imita.
+- **El diario.** Junto a una muda con tu cara puede haber un libro firmado por ti que no has escrito. Cuenta cosas ciertas de tu partida, menos la última página, que es de un día que aún no ha llegado.
+
+La mitad de las veces llevan tu propia skin. Las demás, la de otro jugador que haya entrado en ese mundo, aunque ya no esté conectado. Jugando solo y con [Essential](https://modrinth.com/mod/essential), también la de tus amigos.
 
 ## La máscara
 
@@ -40,11 +60,13 @@ Un disfraz sin límite de tiempo que no se distorsiona. Se fabrica en la mesa de
 
 ## Las caretas
 
-Cinco caretas para esconderse, no para suplantar a nadie. Se ponen en el hueco del casco, los demás las ven y no protegen ni se gastan. Todas hacen lo mismo:
+Seis caretas para esconderse, no para suplantar a nadie. Se ponen en el hueco del casco, los demás las ven y no protegen ni se gastan. Todas hacen lo mismo:
 
 - Tu nombre no aparece sobre tu cabeza.
 - Los demás no te ven en Xaero's Minimap, Xaero's World Map, JourneyMap ni VoxelMap.
 - Tus pasos solo se oyen a 4 bloques o menos.
+- Los monstruos te ven a la mitad de distancia.
+- Puedes mirar a un enderman a los ojos.
 
 Se fabrican en la mesa de trabajo, en cualquier orden, con **1 de tablones + 1 de cuero** y además:
 
@@ -55,6 +77,7 @@ Se fabrican en la mesa de trabajo, en cualquier orden, con **1 de tablones + 1 d
 | Bufón | Lana roja, lana amarilla y pepita de oro |
 | Comedia | Tinte amarillo y tinte rojo |
 | Tragedia | Tinte blanco y tinte azul |
+| Comet | Tinte blanco y tinte verde |
 
 Si matas a alguien con una careta puesta, el mensaje de muerte dice que ha sido «Alguien». La consola del servidor sí registra quién.
 
@@ -129,12 +152,22 @@ Para copiar los modelos que no van dentro de la skin, CPM tiene que estar tambi�
 | `flickerDistance` / `warpDistance` / `monsterDistance` | `16` / `8` / `4` | Distancias de cada fase |
 | `monsterDamageMultiplier` | `1.5` | Daño del monstruo contra el original. Con `1` no hay extra |
 | `shedSkinSeconds` | `120` | Cuánto dura la muda. Con `0` no aparece |
+| `brushHairChance` | `0.5` | Probabilidad de que al cepillar una muda salga un pelo |
 | `maskEncounters` | `10` | Encuentros que aguantan las máscaras nuevas |
 | `maskEncounterDistance` / `maskResetDistance` | `8` / `16` | Dónde empieza un encuentro y dónde termina |
 | `maskExposedSeconds` | `5` | Tiempo como monstruo al romperse |
 | `hidingMaskStepDistance` | `4` | Hasta dónde se oyen los pasos de quien lleva una careta |
+| `hidingMaskMobSight` | `0.5` | A qué parte de su distancia normal ven los mobs a quien lleva una careta. Con `1` no cambia |
 | `maskTearing` | `true` | Permite arrancar máscaras |
 | `petWarnDistance` | `8` | A qué distancia avisan las mascotas. Con `0` no avisan |
+| `doubleMinutes` | `30` | Cada cuántos minutos de noche o en una cueva aparece el doble, de media. Con `0` no aparece |
+| `strangeSkinMinutes` | `45` | Lo mismo para las mudas ajenas, solo en cuevas |
+| `diaryChance` | `0.35` | Probabilidad de que haya un diario junto a una muda ajena con tu skin |
+| `extraStepMinutes` | `12` | Cada cuántos minutos en una cueva se oye un paso de más |
+| `behindMinutes` | `25` | Cada cuántos minutos se prepara alguien detrás de ti en tercera persona |
+| `joinMessageMinutes` | `120` | Cada cuántos minutos sale el mensaje de que has entrado |
+| `openDoorChance` | `0.1` | Probabilidad de encontrar abierta una puerta al volver |
+| `deathDoubleChance` | `0.35` | Probabilidad de ver al doble al morir |
 | `changeChatName` | `true` | El chat muestra el nombre falso |
 | `changeTabList` | `true` | La lista de jugadores muestra el nombre y la cara falsos |
 

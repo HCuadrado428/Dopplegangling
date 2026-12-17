@@ -31,6 +31,8 @@ import java.util.Map;
 /** Dibuja una careta sobre la cara de quien la lleva. */
 final class HidingMaskRenderer implements ArmorRenderer {
     private static final Map<Item, HidingMaskRenderer> LOOKS = new HashMap<>();
+    /** La Comet tiene 14 píxeles de lado donde las demás tienen 8. */
+    private static final float COMET_SCALE = 8.8f / 14;
     /** En qué fila de la textura está la cinta. */
     private static final int STRAP = 32, JESTER_STRAP = 40;
 
@@ -45,11 +47,11 @@ final class HidingMaskRenderer implements ArmorRenderer {
     private record Wet(ResourceLocation texture, ModelPart drips) {
     }
 
-    private HidingMaskRenderer(Item item, Item mourningLook, CubeListBuilder cubes, int strapV, List<Wet> wet) {
+    private HidingMaskRenderer(Item item, Item mourningLook, ModelPart mask, int strapV, List<Wet> wet) {
         texture = texture(item);
         mourning = texture(mourningLook);
         this.wet = wet;
-        mask = bake(cubes);
+        this.mask = mask;
         strap = bake(CubeListBuilder.create().texOffs(0, strapV).addBox(-4, -5, -4, 8, 1, 8, new CubeDeformation(0.55f)));
         LOOKS.put(item, this);
     }
@@ -74,10 +76,11 @@ final class HidingMaskRenderer implements ArmorRenderer {
                 new Wet(Compat.id("textures/entity/jester_mask_soaked.png"), bake(drips(1, 2, 3, 1, 4, 2, 6, 3, 7, 1)))));
         register(Dopplegangling.COMEDY_MASK, Dopplegangling.TRAGEDY_MASK, theatre(), STRAP, List.of());
         register(Dopplegangling.TRAGEDY_MASK, Dopplegangling.TRAGEDY_MASK, theatre(), STRAP, List.of());
+        ArmorRenderer.register(new HidingMaskRenderer(Dopplegangling.COMET_MASK, Dopplegangling.COMET_MASK, comet(), STRAP, List.of()), Dopplegangling.COMET_MASK);
     }
 
     private static void register(Item item, Item mourningLook, CubeListBuilder cubes, int strapV, List<Wet> wet) {
-        ArmorRenderer.register(new HidingMaskRenderer(item, mourningLook, cubes, strapV, wet), item);
+        ArmorRenderer.register(new HidingMaskRenderer(item, mourningLook, bake(cubes), strapV, wet), item);
     }
 
     /** La tabla de la cara. */
@@ -122,6 +125,20 @@ final class HidingMaskRenderer implements ArmorRenderer {
 
     static CubeListBuilder theatre() {
         return face().texOffs(20, 0).addBox(-1, -5, -6.7f, 2, 2, 1);
+    }
+
+    /** Una tabla lisa con las esquinas recortadas en escalones. Cada escalón es una pieza, para que tenga grosor. */
+    static ModelPart comet() {
+        CubeListBuilder cubes = CubeListBuilder.create();
+        int[][] rows = {{0, 1, 10}, {1, 1, 12}, {2, 10, 14}, {12, 1, 12}, {13, 1, 10}};
+        int v = 0;
+        for (int[] row : rows) {
+            cubes.texOffs(0, v).addBox(-row[2] / 2f, -13.36f + row[0], -9.32f, row[2], row[1], 2);
+            v += row[1] + 3;
+        }
+        ModelPart part = bake(cubes);
+        part.xScale = part.yScale = part.zScale = COMET_SCALE;
+        return part;
     }
 
     @Override

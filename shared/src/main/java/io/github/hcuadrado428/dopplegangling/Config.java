@@ -23,13 +23,27 @@ public final class Config {
     public double monsterDistance = 4;
     public float monsterDamageMultiplier = 1.5f;
     public int shedSkinSeconds = 120;
+    /** Probabilidad de 0 a 1 de que al cepillar una muda salga un pelo. */
+    public double brushHairChance = 0.5;
     public int maskEncounters = 10;
     public double maskEncounterDistance = 8;
     public double maskResetDistance = 16;
     public int maskExposedSeconds = 5;
     public double hidingMaskStepDistance = 4;
+    public double hidingMaskMobSight = 0.5;
     public boolean maskTearing = true;
     public double petWarnDistance = 8;
+    /** Cada cuántos minutos de noche o bajo tierra aparece el doble, de media. Baja con cada poción bebida. */
+    public double doubleMinutes = 30;
+    public double strangeSkinMinutes = 45;
+    /** Probabilidad de 0 a 1 de que una muda ajena con la skin del jugador tenga su diario al lado. */
+    public double diaryChance = 0.35;
+    public double extraStepMinutes = 12;
+    public double behindMinutes = 25;
+    public double joinMessageMinutes = 120;
+    /** Probabilidad de 0 a 1 de encontrarse una puerta abierta al volver. */
+    public double openDoorChance = 0.1;
+    public double deathDoubleChance = 0.35;
     public boolean changeChatName = true;
     public boolean changeTabList = true;
 
@@ -66,6 +80,10 @@ public final class Config {
         maskResetDistance = Math.max(maskEncounterDistance, maskResetDistance);
         maskExposedSeconds = Math.max(0, maskExposedSeconds);
         hidingMaskStepDistance = Math.max(0, hidingMaskStepDistance);
+        brushHairChance = Math.min(1, Math.max(0, brushHairChance));
+        hidingMaskMobSight = Math.min(1, Math.max(0, hidingMaskMobSight));
+        doubleMinutes = Math.max(0, doubleMinutes);
+        strangeSkinMinutes = Math.max(0, strangeSkinMinutes);
         petWarnDistance = Math.max(0, petWarnDistance);
         monsterDistance = Math.max(0, monsterDistance);
         warpDistance = Math.max(monsterDistance + 0.1, warpDistance);

@@ -23,6 +23,7 @@ import net.minecraft.world.scores.Scoreboard;
 
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /**
@@ -38,6 +39,8 @@ public final class Disguises {
 
     /** El cliente pone aquí su propia consulta al arrancar. */
     public static Function<UUID, Owner> clientLookup = id -> null;
+    /** El nombre roto que se dibuja sobre la cabeza, o {@code null}. Lo pone el cliente. */
+    public static BiFunction<UUID, Owner, MutableComponent> clientName = (id, owner) -> null;
     /** Activo mientras se envía un mensaje de chat con el nombre real. */
     private static boolean realNames;
     /** Quien ha muerto, mientras se escribe su mensaje de muerte. */
@@ -59,7 +62,7 @@ public final class Disguises {
             }
         });
         ServerPlayerEvents.COPY_FROM.register((old, fresh, alive) -> {
-            state(fresh).customers.addAll(state(old).customers);
+            state(fresh).keep(state(old));
             if (alive) {
                 state(fresh).copy(state(old));
             }
@@ -124,6 +127,7 @@ public final class Disguises {
             return;
         }
         state(player).potion = owner;
+        state(player).potions++;
         Compat.setEffect(player, ticks);
         if (state(player).exposedUntil == 0) {
             show(player, wanted(player));
@@ -199,6 +203,7 @@ public final class Disguises {
             if (player.isAlive()) {
                 tick(player, now);
                 HidingMaskItem.tick(player);
+                Shearing.tick(player);
                 Duo.tick(player, now);
             }
         }
@@ -353,7 +358,8 @@ public final class Disguises {
         if (owner == null) {
             return null;
         }
-        MutableComponent name = teamName(owner, player.level().getScoreboard());
+        MutableComponent broken = player.level().isClientSide ? clientName.apply(player.getUUID(), owner) : null;
+        MutableComponent name = teamName(owner, broken == null ? Component.literal(owner.name()) : broken, player.level().getScoreboard());
         return name.withStyle(style -> style
                 .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tell " + owner.name() + " "))
                 .withInsertion(owner.name()));
@@ -362,11 +368,11 @@ public final class Disguises {
     /** Nombre en la lista de jugadores, o {@code null} para dejar el de siempre. */
     public static Component tabName(ServerPlayer player) {
         Owner owner = Config.get().changeTabList ? get(player) : null;
-        return owner == null ? null : teamName(owner, player.level().getScoreboard());
+        return owner == null ? null : teamName(owner, Component.literal(owner.name()), player.level().getScoreboard());
     }
 
-    private static MutableComponent teamName(Owner owner, Scoreboard scoreboard) {
-        return PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(owner.name()), Component.literal(owner.name()));
+    private static MutableComponent teamName(Owner owner, Component name, Scoreboard scoreboard) {
+        return PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(owner.name()), name);
     }
 
     public static void beginDeathMessage(Entity dead) {

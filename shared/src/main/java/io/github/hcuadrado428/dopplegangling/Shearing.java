@@ -3,6 +3,7 @@ package io.github.hcuadrado428.dopplegangling;
 import io.github.hcuadrado428.dopplegangling.compat.Compat;
 import io.github.hcuadrado428.dopplegangling.core.Rules;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,6 +17,9 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -34,6 +38,36 @@ public final class Shearing {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST_CUT.clear());
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
                 entity instanceof Player victim ? tryCut(player, victim, hand) : InteractionResult.PASS);
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            BlockState state = level.getBlockState(hit.getBlockPos());
+            if (player.isSpectator() || !state.is(Blocks.WATER_CAULDRON) || !isHairy(player.getItemInHand(hand))) {
+                return InteractionResult.PASS;
+            }
+            if (player instanceof ServerPlayer washer) {
+                LayeredCauldronBlock.lowerFillLevel(state, level, hit.getBlockPos());
+                wash(washer, washer.getItemInHand(hand));
+            }
+            return InteractionResult.SUCCESS;
+        });
+    }
+
+    /** Si a unas tijeras les quedan pelos de la última persona. */
+    public static boolean isHairy(ItemStack stack) {
+        return stack.is(Items.SHEARS) && Compat.getOwner(stack) != null;
+    }
+
+    private static void wash(ServerPlayer player, ItemStack shears) {
+        Compat.clearOwner(shears);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 0.4f, 1.4f);
+    }
+
+    /** Las tijeras también se limpian al meterse en el agua con ellas en la mano. */
+    static void tick(ServerPlayer player) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            if (player.isInWater() && isHairy(player.getItemInHand(hand))) {
+                wash(player, player.getItemInHand(hand));
+            }
+        }
     }
 
     /** Sale a los pies de quien corta y solo esa persona puede recogerlo, aunque la víctima esté pegada a ella. */
@@ -51,7 +85,7 @@ public final class Shearing {
                 target.getX() - front.x * 0.3, target.getEyeY() - 0.05, target.getZ() - front.z * 0.3, 16, 0.12, 0.1, 0.12, 0.03);
     }
 
-    private static Owner ownerOf(ServerPlayer player) {
+    static Owner ownerOf(ServerPlayer player) {
         Owner owner = Compat.ownerOf(player.getGameProfile());
         byte[] model = CpmServer.modelOf(player);
         return model == null ? owner : owner.withModel(ModelStore.put(player.server, model));
@@ -91,6 +125,7 @@ public final class Shearing {
         drop(cutter, hair);
         target.level().playSound(null, target.getX(), target.getY() + 1.5, target.getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1, 1.2f);
         Awards.cutHair(cutter, target);
+        Compat.setOwner(shears, Compat.getOwner(hair), false);
         if (!cutter.getAbilities().instabuild) {
             Compat.damage(shears, cutter, hand);
         }

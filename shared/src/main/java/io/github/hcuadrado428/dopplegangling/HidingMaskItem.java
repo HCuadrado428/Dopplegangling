@@ -78,6 +78,7 @@ public final class HidingMaskItem extends VersionedItem implements Equipable {
     @Override
     protected void addTooltip(ItemStack stack, List<Component> lines) {
         lines.add(Component.translatable("item.dopplegangling.hiding_mask.info").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("item.dopplegangling.hiding_mask.mobs").withStyle(ChatFormatting.GRAY));
         Owner partner = Compat.getOwner(stack);
         if (partner != null) {
             lines.add(Component.translatable("item.dopplegangling.hiding_mask." + (Compat.isMourning(stack) ? "mourning" : "duo"), partner.name())

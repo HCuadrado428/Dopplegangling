@@ -51,7 +51,7 @@
   "advancements.dopplegangling.show_is_over.title": "Se acabó la función",
   "advancements.dopplegangling.show_is_over.description": "Rompe la máscara en el último encuentro",
   "advancements.dopplegangling.masquerade.title": "Baile de máscaras",
-  "advancements.dopplegangling.masquerade.description": "Ponte las cinco caretas",
+  "advancements.dopplegangling.masquerade.description": "Ponte las seis caretas",
   "advancements.dopplegangling.unmasked.title": "¡Fuera caretas!",
   "advancements.dopplegangling.unmasked.description": "Arráncale la máscara a alguien",
   "advancements.dopplegangling.saw_nothing.title": "Yo no he visto nada",
@@ -67,5 +67,17 @@
   "item.dopplegangling.jester_mask.short": "Bufón",
   "item.dopplegangling.comedy_mask.short": "Comedia",
   "item.dopplegangling.tragedy_mask.short": "Tragedia",
-  "item.dopplegangling.mask.short": "?"
+  "item.dopplegangling.mask.short": "?",
+  "item.dopplegangling.hairy_shears": "Les han quedado pelos. Se quitan con agua",
+  "message.dopplegangling.no_hair": "No queda ningún pelo",
+  "item.dopplegangling.hiding_mask.mobs": "Los monstruos tienen que acercarse más para verte",
+  "item.dopplegangling.diary": "Diario",
+  "diary.dopplegangling.bed": "Duermo en %s, %s, %s.\n\nLa cama siempre está caliente cuando llego.",
+  "diary.dopplegangling.no_bed": "Sigo sin tener cama.\n\nPaso las noches de pie.",
+  "diary.dopplegangling.death": "Día %s\n\n%s.\n\nLo vi todo. No hice nada.",
+  "diary.dopplegangling.count": "Día %s\n\nHoy lo he vuelto a contar.\n\nMonstruos muertos: %s\nSaltos: %s\n\nHay un salto que no es mío.",
+  "diary.dopplegangling.follow": "Día %s\n\nHoy le he visto en %s, %s, %s.\n\nTiene mi cara. No me ha oído.",
+  "diary.dopplegangling.future": "Día %s\n\n%s no ha vuelto a casa.\n\nHe cerrado yo la puerta.",
+  "item.dopplegangling.comet_mask": "Comet",
+  "item.dopplegangling.comet_mask.short": "Comet"
 }

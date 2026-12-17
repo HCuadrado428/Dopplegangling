@@ -4,10 +4,15 @@ import io.github.hcuadrado428.dopplegangling.Owner;
 import io.github.hcuadrado428.dopplegangling.SyncMessage;
 import io.github.hcuadrado428.dopplegangling.client.cpm.CpmClient;
 import io.github.hcuadrado428.dopplegangling.compat.ClientCompat;
+import io.github.hcuadrado428.dopplegangling.core.NameWarp;
+import io.github.hcuadrado428.dopplegangling.core.Rules;
+import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
@@ -20,7 +25,9 @@ import java.util.UUID;
 public final class ClientDisguises {
     private static final float SPEED = 0.15f;
     private static final float ENDING_MILLIS = 10000;
+    private static final long NAME_MILLIS = 350;
     private static final Map<UUID, Entry> ENTRIES = new HashMap<>();
+    private static UUID drawing;
 
     private static final class Entry {
         private Owner owner;
@@ -80,6 +87,35 @@ public final class ClientDisguises {
     public static float ending(UUID player) {
         Entry entry = ENTRIES.get(player);
         return entry == null || entry.end == 0 ? 0 : Mth.clamp(1 - (entry.end - Util.getMillis()) / ENDING_MILLIS, 0.01f, 1);
+    }
+
+    /** Señala a qué jugador se está dibujando: su nombre solo se rompe sobre su cabeza, nunca en el chat. */
+    public static void beginDrawing(UUID player) {
+        drawing = player;
+    }
+
+    public static void endDrawing() {
+        drawing = null;
+    }
+
+    /** El nombre falso, roto según lo cerca que esté el original, o {@code null} si se lee bien. */
+    static MutableComponent brokenName(UUID player, Owner owner) {
+        if (!player.equals(drawing)) {
+            return null;
+        }
+        float distortion = distortion(player, 1);
+        int stage = Rules.stage(distortion);
+        long glitch = MonsterTextures.glitch(player, distortion);
+        if (stage == 0 || stage == 1 && glitch == 0) {
+            return null;
+        }
+        NameWarp.Broken broken = NameWarp.warp(owner.name(), distortion, stage == 1 ? glitch : Util.getMillis() / NAME_MILLIS);
+        MutableComponent name = Component.empty();
+        for (int i = 0; i < broken.hidden().length; i++) {
+            MutableComponent letter = Component.literal(String.valueOf(broken.letters().charAt(i)));
+            name.append(broken.hidden()[i] ? letter.withStyle(ChatFormatting.OBFUSCATED) : letter);
+        }
+        return stage == 3 ? name.withStyle(ChatFormatting.DARK_RED) : name;
     }
 
     /** La skin de verdad de alguien disfrazado, o {@code null} si no se conoce. */

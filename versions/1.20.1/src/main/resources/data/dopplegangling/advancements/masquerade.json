@@ -28,6 +28,9 @@
     },
     "tragedy_mask": {
       "trigger": "minecraft:impossible"
+    },
+    "comet_mask": {
+      "trigger": "minecraft:impossible"
     }
   }
 }

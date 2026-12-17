@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/shears",
+    "layer1": "dopplegangling:item/shears_hair",
+    "layer2": "dopplegangling:item/shears_hair_dark"
+  }
+}

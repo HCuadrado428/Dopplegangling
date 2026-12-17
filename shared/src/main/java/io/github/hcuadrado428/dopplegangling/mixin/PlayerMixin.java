@@ -27,6 +27,14 @@ abstract class PlayerMixin implements DisguiseHolder {
     @Unique
     private static final String DOPPLEGANGLING_CUSTOMERS = "DoppelgangerCustomers";
     @Unique
+    private static final String DOPPLEGANGLING_POTIONS = "DoppelgangerPotions";
+    @Unique
+    private static final String DOPPLEGANGLING_DEATH = "DoppelgangerDeath";
+    @Unique
+    private static final String DOPPLEGANGLING_DEATH_DAY = "DoppelgangerDeathDay";
+    @Unique
+    private static final String DOPPLEGANGLING_DOORS = "DoppelgangerDoors";
+    @Unique
     private final State dopplegangling$state = new State();
 
     @Override
@@ -43,11 +51,19 @@ abstract class PlayerMixin implements DisguiseHolder {
         ListTag customers = new ListTag();
         dopplegangling$state.customers().forEach(id -> customers.add(NbtUtils.createUUID(id)));
         tag.put(DOPPLEGANGLING_CUSTOMERS, customers);
+        tag.putInt(DOPPLEGANGLING_POTIONS, dopplegangling$state.potions);
+        tag.putString(DOPPLEGANGLING_DEATH, dopplegangling$state.deathMessage);
+        tag.putInt(DOPPLEGANGLING_DEATH_DAY, dopplegangling$state.deathDay);
+        tag.putLongArray(DOPPLEGANGLING_DOORS, dopplegangling$state.doors());
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void dopplegangling$load(CompoundTag tag, CallbackInfo ci) {
         Disguises.load((Player) (Object) this, tag.contains(DOPPLEGANGLING_TAG) ? Owner.load(tag.getCompound(DOPPLEGANGLING_TAG)) : null);
+        dopplegangling$state.potions = tag.getInt(DOPPLEGANGLING_POTIONS);
+        dopplegangling$state.deathMessage = tag.getString(DOPPLEGANGLING_DEATH);
+        dopplegangling$state.deathDay = tag.getInt(DOPPLEGANGLING_DEATH_DAY);
+        dopplegangling$state.loadDoors(tag.getLongArray(DOPPLEGANGLING_DOORS));
         for (Tag id : tag.getList(DOPPLEGANGLING_CUSTOMERS, Tag.TAG_INT_ARRAY)) {
             dopplegangling$state.customers().add(NbtUtils.loadUUID(id));
         }
